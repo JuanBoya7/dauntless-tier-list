@@ -670,15 +670,24 @@ function renderAudit() {{
     </div>
 
     <div class="card" style="margin-bottom:14px">
-      <h3 style="margin-top:0">Efectos Únicos de Armas (Vínculos verificados en weapons.json)</h3>
+      <h3 style="margin-top:0">Catálogo completo de Efectos Únicos de Armas (23 familias verificadas en weapons.json)</h3>
+      <p style="font-size:13px;color:var(--mut);margin:0 0 10px">Todas las familias de vínculos del juego fueron revisadas. Las armas <b>Neutrales</b> (Gnasher, Shrike, Quillshot) no pueden vincularse a legendarias (pierden 2 ranuras prismáticas y habilidad legendaria), y las <b>Exóticas</b> (El Hambre, La Mano de Dios, Edicto Fundido, Soles Gemelos) no aceptan vínculos ni especiales estándar.</p>
+      <div class="tbl-wrap">
       <table>
-        <thead><tr><th>Vínculo</th><th>Efecto único real y sinergia</th></tr></thead>
+        <thead><tr><th>Familia</th><th>Elemento</th><th>Ventaja innata</th><th>Efecto único real (weapons.json)</th><th>Veredicto en DPS</th></tr></thead>
         <tbody>
-          ${{Object.entries(DATA.bond_ues || {{}}).map(([k, desc]) => `
-            <tr><td><b>${{esc(k.toUpperCase())}}</b></td><td style="font-size:13px;color:var(--mut)">${{esc(desc)}}</td></tr>
+          ${{Object.entries(DATA.bond_ues || {{}}).map(([k, info]) => `
+            <tr>
+              <td><b>${{esc(k.replace('_',' ').toUpperCase())}}</b></td>
+              <td>${{esc(info.el)}}</td>
+              <td><span class="badge">${{esc(info.perk)}}</span></td>
+              <td style="font-size:13px">${{esc(info.ue)}}</td>
+              <td style="font-size:13px;color:var(--mut)">${{esc(info.verdict)}}</td>
+            </tr>
           `).join('')}}
         </tbody>
       </table>
+      </div>
     </div>
 
     <div class="two-col">

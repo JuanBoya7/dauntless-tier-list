@@ -172,14 +172,144 @@
     }
   },
   "bond_ues": {
-    "shrowd": "Shrowd (Astucia +3): +50 % de daño por debajo del 20 % de vida (sinergia brutal con Fuego +6)",
-    "riftstalker": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
-    "rezakiri": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
-    "hellion": "Hellion (Dominación +3): cada 8.º golpe inflige +225 daño plano + gran daño ígneo",
-    "sahvyt": "Sahvyt (Pulso +3): proyectil bumerán de 325 daño eléctrico multi-impacto (esquivar reduce CD)",
-    "frostwulf": "Frostwülf (Galvanizada +3): géiser tras farol + 125 escudos acumulables (máx. 600)",
-    "skarn": "Skarn (Noqueador +3): +250 escudos acumulables al usar farol (máx. 600)",
-    "kharabak": "Kharabak (Tormenta de espadas +3): hojas giratorias Terra que explotan"
+    "shrowd": {
+      "el": "Umbrío",
+      "perk": "Astucia +3",
+      "ue": "+50 % daño por debajo del 20 % de vida",
+      "verdict": "Techo #1 en 1.14.6 con Fuego +6 (~88 % uptime). Poco fiable en 1.12.0 sin Fuego."
+    },
+    "rezakiri": {
+      "el": "Radiante",
+      "perk": "Astucia +3",
+      "ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
+      "verdict": "Top #1–#2 universal (especialmente en 1.12.0 y con tónicos)."
+    },
+    "riftstalker": {
+      "el": "Umbrío",
+      "perk": "Frenesí asesino +3",
+      "ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
+      "verdict": "Top #1–#2 en armas rápidas; ahorra ranura de Frenesí asesino +3."
+    },
+    "silver_sword": {
+      "el": "Gélido (Evento 1.12.x)",
+      "perk": "Guardián +3 y Galvanizada +3",
+      "ue": "+50 % Escudos, +30 % Curación, +300 Vida máx. + Duendes gélidos (+60 daño)",
+      "verdict": "Solo Espada (1.14.6). BIS absoluto para Espada con Bastión + Galvanizada."
+    },
+    "frostwulf": {
+      "el": "Gélido",
+      "perk": "Galvanizada +3",
+      "ue": "Géiser tras farol (70 daño) + 125 escudos acumulables (máx. 600)",
+      "verdict": "BIS para Bastión + Galvanizada en todas las armas (salvo Espada Plateada en 1.14.6)."
+    },
+    "sahvyt": {
+      "el": "Eléctrico",
+      "perk": "Pulso +3",
+      "ue": "Proyectil bumerán de 325 daño eléctrico multi-impacto (esquivar reduce CD)",
+      "verdict": "Muy sólido con Pulso +3; ligeramente por debajo de Shrowd/Rezakiri/Riftstalker en daño puro."
+    },
+    "hellion": {
+      "el": "Ígneo",
+      "perk": "Dominación +3",
+      "ue": "Cada 5.º–15.º golpe inflige +225 daño plano + gran daño ígneo",
+      "verdict": "Fuerte en armas rápidas con Dominación; pierde frente a ×1,12 de Rezakiri al escalar crítico."
+    },
+    "drask": {
+      "el": "Eléctrico",
+      "perk": "Afinación / Evasión aethérica +3",
+      "ue": "+30 % daño a Cabezas (Hacha/Martillo) o Colas (Espada/Cuchillas)",
+      "verdict": "Fuerte en Hacha/Martillo si golpeas cabeza (>65 %); su ventaja innata limita la build."
+    },
+    "alyra": {
+      "el": "Radiante",
+      "perk": "Afinación aethérica +3",
+      "ue": "Al usar farol: Glifo rojo (1500 daño radiante) o azul (150 escudos, máx. 600)",
+      "verdict": "Versátil (daño o escudos), pero cede ante Rezakiri (×1,12) y Frostwülf."
+    },
+    "valomyr": {
+      "el": "Radiante",
+      "perk": "Cazadora de aether +3",
+      "ue": "Carga periódica de +700 daño radiante (más rápida a vida alta)",
+      "verdict": "Decente en builds de vida llena (Glacial/Tenaz), incompatible con Fuego/Revenant."
+    },
+    "pangar": {
+      "el": "Gélido",
+      "perk": "Noqueador / Golpes pesados +3",
+      "ue": "Marca gélida cada 90 s: 2500 daño (3750 al detonarla)",
+      "verdict": "Buen burst en peleas muy cortas, pero bajo DPS sostenido y ventaja innata no-DPS."
+    },
+    "phaelanx": {
+      "el": "Ígneo",
+      "perk": "Evasión aethérica +3",
+      "ue": "Carga hasta 4 misiles (175→700 c/u) al golpear y los dispara al esquivar (45 s CD)",
+      "verdict": "Burst decente (~1750/45 s), superado por Hellion/Rezakiri/Shrowd."
+    },
+    "skarn": {
+      "el": "Terra",
+      "perk": "Noqueador / Golpes pesados +3",
+      "ue": "Al usar farol: +250 escudos acumulables (máx. 600)",
+      "verdict": "Alternativa de escudos a Frostwülf, pero pierde Galvanizada +3 innato."
+    },
+    "kharabak": {
+      "el": "Terra",
+      "perk": "Tormenta de espadas / Deconstrucción +3",
+      "ue": "Hojas giratorias Terra (75 daño) que aceleran y explotan",
+      "verdict": "Mejor opción Terra de daño directo, pero ventaja innata no sube daño de núcleo."
+    },
+    "boreus": {
+      "el": "Gélido",
+      "perk": "Acondicionamiento +3",
+      "ue": "Genera Duendes gélidos (+60 daño plano por golpe, máx. 4)",
+      "verdict": "Daño plano modesto y Acondicionamiento +3 no aporta DPS."
+    },
+    "koshai": {
+      "el": "Terra",
+      "perk": "Afilado +3",
+      "ue": "Tras 4 s sin atacar, siguientes 2–4 golpes infligen +50 % daño",
+      "verdict": "Solo útil para memes de un golpe con Hacha; pésimo en DPS sostenido."
+    },
+    "charrogg": {
+      "el": "Ígneo",
+      "perk": "Cazadora de aether +3",
+      "ue": "Tras gastar 50–150 de resistencia, cono de fuego (+200 daño ígneo)",
+      "verdict": "Daño plano muy bajo frente a Hellion."
+    },
+    "embermane": {
+      "el": "Ígneo",
+      "perk": "Furia Evasiva +3",
+      "ue": "Cada 3.º–9.º golpe inflige +250 % daño a partes / +150 % aturdimiento / +300 herida",
+      "verdict": "Furia Evasiva +3 es buena, pero su UE no añade daño de núcleo."
+    },
+    "skraev": {
+      "el": "Gélido",
+      "perk": "Ágil +3",
+      "ue": "Al esquivar deja 3 minas de hielo de 300 daño (30 s CD)",
+      "verdict": "Daño bajo (~30 DPS) y ventaja innata defensiva."
+    },
+    "stormclaw": {
+      "el": "Eléctrico",
+      "perk": "Energizada / Afinación aethérica +3",
+      "ue": "Tras esquivar: +100 % carga de medidor / recarga potenciada / munición",
+      "verdict": "Utilidad pura (útil en Espada/Martillo para cargar rápido, sin daño directo)."
+    },
+    "nayzaga": {
+      "el": "Eléctrico",
+      "perk": "Espinoso / Crueldad +3",
+      "ue": "Curación al romper parte / aturdir / herir (0 daño directo)",
+      "verdict": "Solo supervivencia; sin aporte ofensivo en UE."
+    },
+    "fenroar": {
+      "el": "Terra",
+      "perk": "Parasitaria +3",
+      "ue": "Plataforma aérea al saltar (250 daño Terra + interrupción)",
+      "verdict": "Utilidad y Parasitaria +3, pero sin escalado de DPS."
+    },
+    "golden_claws": {
+      "el": "Radiante (Evento 1.13.x)",
+      "perk": "Tormenta de espadas +3 y Ágil +3",
+      "ue": "+30 % daño a partes, -200 vida máx., +150 % daño a partes tras esquivar",
+      "verdict": "Solo Golpeadores (1.14.6). Farmeo de partes, no sube daño de núcleo."
+    }
   },
   "av_112": [
     "Acidic",
@@ -317,7 +447,7 @@
               "bond_es": "Púa del acechador",
               "bond_en": "Stalker's Spike",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -395,7 +525,7 @@
               "bond_es": "Giro de la noche",
               "bond_en": "Gyre of Night",
               "bond_tag": "shrowd",
-              "bond_ue": "Shrowd (Astucia +3): +50 % de daño por debajo del 20 % de vida (sinergia brutal con Fuego +6)",
+              "bond_ue": "+50 % daño por debajo del 20 % de vida",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -473,7 +603,7 @@
               "bond_es": "Púa del acechador",
               "bond_en": "Stalker's Spike",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -553,7 +683,7 @@
               "bond_es": "Ojos de la Noche",
               "bond_en": "Eyes of Night",
               "bond_tag": "shrowd",
-              "bond_ue": "Shrowd (Astucia +3): +50 % de daño por debajo del 20 % de vida (sinergia brutal con Fuego +6)",
+              "bond_ue": "+50 % daño por debajo del 20 % de vida",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -631,7 +761,7 @@
               "bond_es": "Colmillos del Alba",
               "bond_en": "Fangs of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Vigilia oscura",
@@ -709,7 +839,7 @@
               "bond_es": "Colmillos del Alba",
               "bond_en": "Fangs of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Vigilia oscura",
@@ -789,7 +919,7 @@
               "bond_es": "Manos de la noche",
               "bond_en": "Hands of Night",
               "bond_tag": "shrowd",
-              "bond_ue": "Shrowd (Astucia +3): +50 % de daño por debajo del 20 % de vida (sinergia brutal con Fuego +6)",
+              "bond_ue": "+50 % daño por debajo del 20 % de vida",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -867,7 +997,7 @@
               "bond_es": "Desdén del acechador",
               "bond_en": "Stalker's Scorn",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -945,7 +1075,7 @@
               "bond_es": "Desdén del acechador",
               "bond_en": "Stalker's Scorn",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -1025,7 +1155,7 @@
               "bond_es": "Caída de la noche",
               "bond_en": "Fall of Night",
               "bond_tag": "shrowd",
-              "bond_ue": "Shrowd (Astucia +3): +50 % de daño por debajo del 20 % de vida (sinergia brutal con Fuego +6)",
+              "bond_ue": "+50 % daño por debajo del 20 % de vida",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -1103,7 +1233,7 @@
               "bond_es": "Masticador de Frostwülf",
               "bond_en": "Frostwülf's Slam",
               "bond_tag": "frostwulf",
-              "bond_ue": "Frostwülf (Galvanizada +3): géiser tras farol + 125 escudos acumulables (máx. 600)",
+              "bond_ue": "Géiser tras farol (70 daño) + 125 escudos acumulables (máx. 600)",
               "element": "frost",
               "armour": [
                 "Vigilia oscura",
@@ -1181,7 +1311,7 @@
               "bond_es": "Rotura del alba",
               "bond_en": "Break of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Vigilia oscura",
@@ -1261,7 +1391,7 @@
               "bond_es": "Segador de la noche",
               "bond_en": "Reaper of Night",
               "bond_tag": "shrowd",
-              "bond_ue": "Shrowd (Astucia +3): +50 % de daño por debajo del 20 % de vida (sinergia brutal con Fuego +6)",
+              "bond_ue": "+50 % daño por debajo del 20 % de vida",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -1339,7 +1469,7 @@
               "bond_es": "Masticador de Frostwülf",
               "bond_en": "Frostwülf's Chomp",
               "bond_tag": "frostwulf",
-              "bond_ue": "Frostwülf (Galvanizada +3): géiser tras farol + 125 escudos acumulables (máx. 600)",
+              "bond_ue": "Géiser tras farol (70 daño) + 125 escudos acumulables (máx. 600)",
               "element": "frost",
               "armour": [
                 "Vigilia oscura",
@@ -1417,7 +1547,7 @@
               "bond_es": "Filo del alba",
               "bond_en": "Edge of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Vigilia oscura",
@@ -1497,7 +1627,7 @@
               "bond_es": "Margen de la noche",
               "bond_en": "Verge of Night",
               "bond_tag": "shrowd",
-              "bond_ue": "Shrowd (Astucia +3): +50 % de daño por debajo del 20 % de vida (sinergia brutal con Fuego +6)",
+              "bond_ue": "+50 % daño por debajo del 20 % de vida",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -1575,7 +1705,7 @@
               "bond_es": "Golpe del acechador",
               "bond_en": "Stalker's Strike",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -1653,7 +1783,7 @@
               "bond_es": "Golpe del acechador",
               "bond_en": "Stalker's Strike",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -1733,7 +1863,7 @@
               "bond_es": "Furia Nocturna",
               "bond_en": "Furies of the Night",
               "bond_tag": "shrowd",
-              "bond_ue": "Shrowd (Astucia +3): +50 % de daño por debajo del 20 % de vida (sinergia brutal con Fuego +6)",
+              "bond_ue": "+50 % daño por debajo del 20 % de vida",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -1812,7 +1942,7 @@
               "bond_es": "Gritos del acechador",
               "bond_en": "Stalker's Cries",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -1891,7 +2021,7 @@
               "bond_es": "Gritos del acechador",
               "bond_en": "Stalker's Cries",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -1969,7 +2099,7 @@
               "bond_es": "Pináculo del alba",
               "bond_en": "Spire of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -2042,7 +2172,7 @@
               "bond_es": "Giro de la noche",
               "bond_en": "Gyre of Night",
               "bond_tag": "shrowd",
-              "bond_ue": "Shrowd (Astucia +3): +50 % de daño por debajo del 20 % de vida (sinergia brutal con Fuego +6)",
+              "bond_ue": "+50 % daño por debajo del 20 % de vida",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -2115,7 +2245,7 @@
               "bond_es": "Pináculo del alba",
               "bond_en": "Spire of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -2190,7 +2320,7 @@
               "bond_es": "Ojos de la Noche",
               "bond_en": "Eyes of Night",
               "bond_tag": "shrowd",
-              "bond_ue": "Shrowd (Astucia +3): +50 % de daño por debajo del 20 % de vida (sinergia brutal con Fuego +6)",
+              "bond_ue": "+50 % daño por debajo del 20 % de vida",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -2263,7 +2393,7 @@
               "bond_es": "Colmillos del Alba",
               "bond_en": "Fangs of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -2336,7 +2466,7 @@
               "bond_es": "Colmillos del Alba",
               "bond_en": "Fangs of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -2411,7 +2541,7 @@
               "bond_es": "Manos de la noche",
               "bond_en": "Hands of Night",
               "bond_tag": "shrowd",
-              "bond_ue": "Shrowd (Astucia +3): +50 % de daño por debajo del 20 % de vida (sinergia brutal con Fuego +6)",
+              "bond_ue": "+50 % daño por debajo del 20 % de vida",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -2489,7 +2619,7 @@
               "bond_es": "Manos del alba",
               "bond_en": "Hands of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Vigilia oscura",
@@ -2567,7 +2697,7 @@
               "bond_es": "Manos del alba",
               "bond_en": "Hands of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Vigilia oscura",
@@ -2642,7 +2772,7 @@
               "bond_es": "Caída de la noche",
               "bond_en": "Fall of Night",
               "bond_tag": "shrowd",
-              "bond_ue": "Shrowd (Astucia +3): +50 % de daño por debajo del 20 % de vida (sinergia brutal con Fuego +6)",
+              "bond_ue": "+50 % daño por debajo del 20 % de vida",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -2720,7 +2850,7 @@
               "bond_es": "Masticador de Frostwülf",
               "bond_en": "Frostwülf's Slam",
               "bond_tag": "frostwulf",
-              "bond_ue": "Frostwülf (Galvanizada +3): géiser tras farol + 125 escudos acumulables (máx. 600)",
+              "bond_ue": "Géiser tras farol (70 daño) + 125 escudos acumulables (máx. 600)",
               "element": "frost",
               "armour": [
                 "Vigilia oscura",
@@ -2798,7 +2928,7 @@
               "bond_es": "Rotura del alba",
               "bond_en": "Break of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Vigilia oscura",
@@ -2873,7 +3003,7 @@
               "bond_es": "Segador de la noche",
               "bond_en": "Reaper of Night",
               "bond_tag": "shrowd",
-              "bond_ue": "Shrowd (Astucia +3): +50 % de daño por debajo del 20 % de vida (sinergia brutal con Fuego +6)",
+              "bond_ue": "+50 % daño por debajo del 20 % de vida",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -2951,7 +3081,7 @@
               "bond_es": "Masticador de Frostwülf",
               "bond_en": "Frostwülf's Chomp",
               "bond_tag": "frostwulf",
-              "bond_ue": "Frostwülf (Galvanizada +3): géiser tras farol + 125 escudos acumulables (máx. 600)",
+              "bond_ue": "Géiser tras farol (70 daño) + 125 escudos acumulables (máx. 600)",
               "element": "frost",
               "armour": [
                 "Vigilia oscura",
@@ -3029,7 +3159,7 @@
               "bond_es": "Filo del alba",
               "bond_en": "Edge of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Vigilia oscura",
@@ -3104,7 +3234,7 @@
               "bond_es": "Margen de la noche",
               "bond_en": "Verge of Night",
               "bond_tag": "shrowd",
-              "bond_ue": "Shrowd (Astucia +3): +50 % de daño por debajo del 20 % de vida (sinergia brutal con Fuego +6)",
+              "bond_ue": "+50 % daño por debajo del 20 % de vida",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -3182,7 +3312,7 @@
               "bond_es": "Pináculo del alba",
               "bond_en": "Call of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Vigilia oscura",
@@ -3260,7 +3390,7 @@
               "bond_es": "Pináculo del alba",
               "bond_en": "Call of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Vigilia oscura",
@@ -3335,7 +3465,7 @@
               "bond_es": "Furia Nocturna",
               "bond_en": "Furies of the Night",
               "bond_tag": "shrowd",
-              "bond_ue": "Shrowd (Astucia +3): +50 % de daño por debajo del 20 % de vida (sinergia brutal con Fuego +6)",
+              "bond_ue": "+50 % daño por debajo del 20 % de vida",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -3409,7 +3539,7 @@
               "bond_es": "Luceros del alba",
               "bond_en": "Dawnstars",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -3483,7 +3613,7 @@
               "bond_es": "Congeladores de Frostwülf",
               "bond_en": "Frostwülf's Chillers",
               "bond_tag": "frostwulf",
-              "bond_ue": "Frostwülf (Galvanizada +3): géiser tras farol + 125 escudos acumulables (máx. 600)",
+              "bond_ue": "Géiser tras farol (70 daño) + 125 escudos acumulables (máx. 600)",
               "element": "frost",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -3568,7 +3698,7 @@
               "bond_es": "Pináculo del alba",
               "bond_en": "Spire of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Vigilia oscura",
@@ -3646,7 +3776,7 @@
               "bond_es": "Giro de la noche",
               "bond_en": "Gyre of Night",
               "bond_tag": "shrowd",
-              "bond_ue": "Shrowd (Astucia +3): +50 % de daño por debajo del 20 % de vida (sinergia brutal con Fuego +6)",
+              "bond_ue": "+50 % daño por debajo del 20 % de vida",
               "element": "umbral",
               "armour": [
                 "Vigilia oscura",
@@ -3724,7 +3854,7 @@
               "bond_es": "Pináculo del alba",
               "bond_en": "Spire of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Vigilia oscura",
@@ -3804,7 +3934,7 @@
               "bond_es": "Colmillos del Alba",
               "bond_en": "Fangs of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Vigilia oscura",
@@ -3882,7 +4012,7 @@
               "bond_es": "Trampa del acechador",
               "bond_en": "Stalker's Trap",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -3960,7 +4090,7 @@
               "bond_es": "Trampa del acechador",
               "bond_en": "Stalker's Trap",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -4040,7 +4170,7 @@
               "bond_es": "Desdén del acechador",
               "bond_en": "Stalker's Scorn",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Vigilia oscura",
@@ -4118,7 +4248,7 @@
               "bond_es": "Desdén del acechador",
               "bond_en": "Stalker's Scorn",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Capucha hechizada",
@@ -4196,7 +4326,7 @@
               "bond_es": "Desdén del acechador",
               "bond_en": "Stalker's Scorn",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Vigilia oscura",
@@ -4276,7 +4406,7 @@
               "bond_es": "Rotura del alba",
               "bond_en": "Break of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Capucha hechizada",
@@ -4354,7 +4484,7 @@
               "bond_es": "Rotura del alba",
               "bond_en": "Break of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Vigilia oscura",
@@ -4432,7 +4562,7 @@
               "bond_es": "Rotura del alba",
               "bond_en": "Break of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Vigilia oscura",
@@ -4512,7 +4642,7 @@
               "bond_es": "Filo del alba",
               "bond_en": "Edge of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Ojo del enjambre",
@@ -4590,7 +4720,7 @@
               "bond_es": "Filo del alba",
               "bond_en": "Edge of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Ojo del enjambre",
@@ -4668,7 +4798,7 @@
               "bond_es": "Filo del alba",
               "bond_en": "Edge of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Ojo del enjambre",
@@ -4748,7 +4878,7 @@
               "bond_es": "Golpe del acechador",
               "bond_en": "Stalker's Strike",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Yelmo llameante",
@@ -4826,7 +4956,7 @@
               "bond_es": "Golpe del acechador",
               "bond_en": "Stalker's Strike",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Capucha hechizada",
@@ -4904,7 +5034,7 @@
               "bond_es": "Golpe del acechador",
               "bond_en": "Stalker's Strike",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Yelmo llameante",
@@ -4984,7 +5114,7 @@
               "bond_es": "Gritos del acechador",
               "bond_en": "Stalker's Cries",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Yelmo llameante",
@@ -5063,7 +5193,7 @@
               "bond_es": "Gritos del acechador",
               "bond_en": "Stalker's Cries",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Yelmo llameante",
@@ -5142,7 +5272,7 @@
               "bond_es": "Gritos del acechador",
               "bond_en": "Stalker's Cries",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Vigilia oscura",
@@ -5220,7 +5350,7 @@
               "bond_es": "Pináculo del alba",
               "bond_en": "Spire of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -5293,7 +5423,7 @@
               "bond_es": "Pináculo del alba",
               "bond_en": "Spire of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -5366,7 +5496,7 @@
               "bond_es": "Pináculo del alba",
               "bond_en": "Spire of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -5441,7 +5571,7 @@
               "bond_es": "Colmillos del Alba",
               "bond_en": "Fangs of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -5514,7 +5644,7 @@
               "bond_es": "Colmillos del Alba",
               "bond_en": "Fangs of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -5587,7 +5717,7 @@
               "bond_es": "Ojos de la Noche",
               "bond_en": "Eyes of Night",
               "bond_tag": "shrowd",
-              "bond_ue": "Shrowd (Astucia +3): +50 % de daño por debajo del 20 % de vida (sinergia brutal con Fuego +6)",
+              "bond_ue": "+50 % daño por debajo del 20 % de vida",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -5667,7 +5797,7 @@
               "bond_es": "Manos del alba",
               "bond_en": "Hands of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Vigilia oscura",
@@ -5745,7 +5875,7 @@
               "bond_es": "Manos del alba",
               "bond_en": "Hands of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Vigilia oscura",
@@ -5823,7 +5953,7 @@
               "bond_es": "Manos de la noche",
               "bond_en": "Hands of Night",
               "bond_tag": "shrowd",
-              "bond_ue": "Shrowd (Astucia +3): +50 % de daño por debajo del 20 % de vida (sinergia brutal con Fuego +6)",
+              "bond_ue": "+50 % daño por debajo del 20 % de vida",
               "element": "umbral",
               "armour": [
                 "Vigilia oscura",
@@ -5903,7 +6033,7 @@
               "bond_es": "Rotura del alba",
               "bond_en": "Break of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Vigilia oscura",
@@ -5981,7 +6111,7 @@
               "bond_es": "Rotura del alba",
               "bond_en": "Break of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Vigilia oscura",
@@ -6059,7 +6189,7 @@
               "bond_es": "Rotura del alba",
               "bond_en": "Break of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Vigilia oscura",
@@ -6134,7 +6264,7 @@
               "bond_es": "Filo del alba",
               "bond_en": "Edge of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -6207,7 +6337,7 @@
               "bond_es": "Filo del alba",
               "bond_en": "Edge of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -6280,7 +6410,7 @@
               "bond_es": "Segador de la noche",
               "bond_en": "Reaper of Night",
               "bond_tag": "shrowd",
-              "bond_ue": "Shrowd (Astucia +3): +50 % de daño por debajo del 20 % de vida (sinergia brutal con Fuego +6)",
+              "bond_ue": "+50 % daño por debajo del 20 % de vida",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -6360,7 +6490,7 @@
               "bond_es": "Pináculo del alba",
               "bond_en": "Call of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Vigilia oscura",
@@ -6438,7 +6568,7 @@
               "bond_es": "Pináculo del alba",
               "bond_en": "Call of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Vigilia oscura",
@@ -6516,7 +6646,7 @@
               "bond_es": "Margen de la noche",
               "bond_en": "Verge of Night",
               "bond_tag": "shrowd",
-              "bond_ue": "Shrowd (Astucia +3): +50 % de daño por debajo del 20 % de vida (sinergia brutal con Fuego +6)",
+              "bond_ue": "+50 % daño por debajo del 20 % de vida",
               "element": "umbral",
               "armour": [
                 "Vigilia oscura",
@@ -6596,7 +6726,7 @@
               "bond_es": "Luceros del alba",
               "bond_en": "Dawnstars",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Vigilia oscura",
@@ -6675,7 +6805,7 @@
               "bond_es": "Luceros del alba",
               "bond_en": "Dawnstars",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Vigilia oscura",
@@ -6754,7 +6884,7 @@
               "bond_es": "Furia Nocturna",
               "bond_en": "Furies of the Night",
               "bond_tag": "shrowd",
-              "bond_ue": "Shrowd (Astucia +3): +50 % de daño por debajo del 20 % de vida (sinergia brutal con Fuego +6)",
+              "bond_ue": "+50 % daño por debajo del 20 % de vida",
               "element": "umbral",
               "armour": [
                 "Vigilia oscura",
@@ -6844,7 +6974,7 @@
               "bond_es": "Púa del acechador",
               "bond_en": "Stalker's Spike",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -6922,7 +7052,7 @@
               "bond_es": "Colmillos del Alba",
               "bond_en": "Fangs of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Vigilia oscura",
@@ -7000,7 +7130,7 @@
               "bond_es": "Desdén del acechador",
               "bond_en": "Stalker's Scorn",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -7078,7 +7208,7 @@
               "bond_es": "Rotura del alba",
               "bond_en": "Break of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Vigilia oscura",
@@ -7156,7 +7286,7 @@
               "bond_es": "Filo del alba",
               "bond_en": "Edge of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Vigilia oscura",
@@ -7234,7 +7364,7 @@
               "bond_es": "Golpe del acechador",
               "bond_en": "Stalker's Strike",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -7312,7 +7442,7 @@
               "bond_es": "Gritos del acechador",
               "bond_en": "Stalker's Cries",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -7398,7 +7528,7 @@
               "bond_es": "Púa del acechador",
               "bond_en": "Stalker's Spike",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -7476,7 +7606,7 @@
               "bond_es": "Ojos de la Noche",
               "bond_en": "Eyes of Night",
               "bond_tag": "shrowd",
-              "bond_ue": "Shrowd (Astucia +3): +50 % de daño por debajo del 20 % de vida (sinergia brutal con Fuego +6)",
+              "bond_ue": "+50 % daño por debajo del 20 % de vida",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -7554,7 +7684,7 @@
               "bond_es": "Manos de la noche",
               "bond_en": "Hands of Night",
               "bond_tag": "shrowd",
-              "bond_ue": "Shrowd (Astucia +3): +50 % de daño por debajo del 20 % de vida (sinergia brutal con Fuego +6)",
+              "bond_ue": "+50 % daño por debajo del 20 % de vida",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -7632,7 +7762,7 @@
               "bond_es": "Caída de la noche",
               "bond_en": "Fall of Night",
               "bond_tag": "shrowd",
-              "bond_ue": "Shrowd (Astucia +3): +50 % de daño por debajo del 20 % de vida (sinergia brutal con Fuego +6)",
+              "bond_ue": "+50 % daño por debajo del 20 % de vida",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -7710,7 +7840,7 @@
               "bond_es": "Segador de la noche",
               "bond_en": "Reaper of Night",
               "bond_tag": "shrowd",
-              "bond_ue": "Shrowd (Astucia +3): +50 % de daño por debajo del 20 % de vida (sinergia brutal con Fuego +6)",
+              "bond_ue": "+50 % daño por debajo del 20 % de vida",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -7788,7 +7918,7 @@
               "bond_es": "Margen de la noche",
               "bond_en": "Verge of Night",
               "bond_tag": "shrowd",
-              "bond_ue": "Shrowd (Astucia +3): +50 % de daño por debajo del 20 % de vida (sinergia brutal con Fuego +6)",
+              "bond_ue": "+50 % daño por debajo del 20 % de vida",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -7866,7 +7996,7 @@
               "bond_es": "Furia Nocturna",
               "bond_en": "Furies of the Night",
               "bond_tag": "shrowd",
-              "bond_ue": "Shrowd (Astucia +3): +50 % de daño por debajo del 20 % de vida (sinergia brutal con Fuego +6)",
+              "bond_ue": "+50 % daño por debajo del 20 % de vida",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -7952,7 +8082,7 @@
               "bond_es": "Giro de la noche",
               "bond_en": "Gyre of Night",
               "bond_tag": "shrowd",
-              "bond_ue": "Shrowd (Astucia +3): +50 % de daño por debajo del 20 % de vida (sinergia brutal con Fuego +6)",
+              "bond_ue": "+50 % daño por debajo del 20 % de vida",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -8030,7 +8160,7 @@
               "bond_es": "Ojos de la Noche",
               "bond_en": "Eyes of Night",
               "bond_tag": "shrowd",
-              "bond_ue": "Shrowd (Astucia +3): +50 % de daño por debajo del 20 % de vida (sinergia brutal con Fuego +6)",
+              "bond_ue": "+50 % daño por debajo del 20 % de vida",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -8108,7 +8238,7 @@
               "bond_es": "Manos de la noche",
               "bond_en": "Hands of Night",
               "bond_tag": "shrowd",
-              "bond_ue": "Shrowd (Astucia +3): +50 % de daño por debajo del 20 % de vida (sinergia brutal con Fuego +6)",
+              "bond_ue": "+50 % daño por debajo del 20 % de vida",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -8186,7 +8316,7 @@
               "bond_es": "Caída de la noche",
               "bond_en": "Fall of Night",
               "bond_tag": "shrowd",
-              "bond_ue": "Shrowd (Astucia +3): +50 % de daño por debajo del 20 % de vida (sinergia brutal con Fuego +6)",
+              "bond_ue": "+50 % daño por debajo del 20 % de vida",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -8264,7 +8394,7 @@
               "bond_es": "Filo del alba",
               "bond_en": "Edge of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Ojo del enjambre",
@@ -8342,7 +8472,7 @@
               "bond_es": "Margen de la noche",
               "bond_en": "Verge of Night",
               "bond_tag": "shrowd",
-              "bond_ue": "Shrowd (Astucia +3): +50 % de daño por debajo del 20 % de vida (sinergia brutal con Fuego +6)",
+              "bond_ue": "+50 % daño por debajo del 20 % de vida",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -8420,7 +8550,7 @@
               "bond_es": "Furia Nocturna",
               "bond_en": "Furies of the Night",
               "bond_tag": "shrowd",
-              "bond_ue": "Shrowd (Astucia +3): +50 % de daño por debajo del 20 % de vida (sinergia brutal con Fuego +6)",
+              "bond_ue": "+50 % daño por debajo del 20 % de vida",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -8506,7 +8636,7 @@
               "bond_es": "Desgarro de Frostwülf",
               "bond_en": "Frostwülf's Rip",
               "bond_tag": "frostwulf",
-              "bond_ue": "Frostwülf (Galvanizada +3): géiser tras farol + 125 escudos acumulables (máx. 600)",
+              "bond_ue": "Géiser tras farol (70 daño) + 125 escudos acumulables (máx. 600)",
               "element": "frost",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -8584,7 +8714,7 @@
               "bond_es": "Desolladores de Frostwülf",
               "bond_en": "Frostwülf's Skinners",
               "bond_tag": "frostwulf",
-              "bond_ue": "Frostwülf (Galvanizada +3): géiser tras farol + 125 escudos acumulables (máx. 600)",
+              "bond_ue": "Géiser tras farol (70 daño) + 125 escudos acumulables (máx. 600)",
               "element": "frost",
               "armour": [
                 "Vigilia oscura",
@@ -8662,7 +8792,7 @@
               "bond_es": "Barridos de Frostwülf",
               "bond_en": "Frostwülf's Tacklers",
               "bond_tag": "frostwulf",
-              "bond_ue": "Frostwülf (Galvanizada +3): géiser tras farol + 125 escudos acumulables (máx. 600)",
+              "bond_ue": "Géiser tras farol (70 daño) + 125 escudos acumulables (máx. 600)",
               "element": "frost",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -8740,7 +8870,7 @@
               "bond_es": "Masticador de Frostwülf",
               "bond_en": "Frostwülf's Slam",
               "bond_tag": "frostwulf",
-              "bond_ue": "Frostwülf (Galvanizada +3): géiser tras farol + 125 escudos acumulables (máx. 600)",
+              "bond_ue": "Géiser tras farol (70 daño) + 125 escudos acumulables (máx. 600)",
               "element": "frost",
               "armour": [
                 "Vigilia oscura",
@@ -8818,7 +8948,7 @@
               "bond_es": "Masticador de Frostwülf",
               "bond_en": "Frostwülf's Chomp",
               "bond_tag": "frostwulf",
-              "bond_ue": "Frostwülf (Galvanizada +3): géiser tras farol + 125 escudos acumulables (máx. 600)",
+              "bond_ue": "Géiser tras farol (70 daño) + 125 escudos acumulables (máx. 600)",
               "element": "frost",
               "armour": [
                 "Vigilia oscura",
@@ -8896,7 +9026,7 @@
               "bond_es": "Mordisco de Frostwülf",
               "bond_en": "Frostwülf's Bite",
               "bond_tag": "frostwulf",
-              "bond_ue": "Frostwülf (Galvanizada +3): géiser tras farol + 125 escudos acumulables (máx. 600)",
+              "bond_ue": "Géiser tras farol (70 daño) + 125 escudos acumulables (máx. 600)",
               "element": "frost",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -8974,7 +9104,7 @@
               "bond_es": "Congeladores de Frostwülf",
               "bond_en": "Frostwülf's Chillers",
               "bond_tag": "frostwulf",
-              "bond_ue": "Frostwülf (Galvanizada +3): géiser tras farol + 125 escudos acumulables (máx. 600)",
+              "bond_ue": "Géiser tras farol (70 daño) + 125 escudos acumulables (máx. 600)",
               "element": "frost",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -9060,7 +9190,7 @@
               "bond_es": "Pináculo del alba",
               "bond_en": "Spire of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -9138,7 +9268,7 @@
               "bond_es": "Colmillos del Alba",
               "bond_en": "Fangs of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Vigilia oscura",
@@ -9216,7 +9346,7 @@
               "bond_es": "Desdén del acechador",
               "bond_en": "Stalker's Scorn",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -9294,7 +9424,7 @@
               "bond_es": "Caída de la noche",
               "bond_en": "Fall of Night",
               "bond_tag": "shrowd",
-              "bond_ue": "Shrowd (Astucia +3): +50 % de daño por debajo del 20 % de vida (sinergia brutal con Fuego +6)",
+              "bond_ue": "+50 % daño por debajo del 20 % de vida",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -9372,7 +9502,7 @@
               "bond_es": "Segador de la noche",
               "bond_en": "Reaper of Night",
               "bond_tag": "shrowd",
-              "bond_ue": "Shrowd (Astucia +3): +50 % de daño por debajo del 20 % de vida (sinergia brutal con Fuego +6)",
+              "bond_ue": "+50 % daño por debajo del 20 % de vida",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -9450,7 +9580,7 @@
               "bond_es": "Margen de la noche",
               "bond_en": "Verge of Night",
               "bond_tag": "shrowd",
-              "bond_ue": "Shrowd (Astucia +3): +50 % de daño por debajo del 20 % de vida (sinergia brutal con Fuego +6)",
+              "bond_ue": "+50 % daño por debajo del 20 % de vida",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -9528,7 +9658,7 @@
               "bond_es": "Gritos del acechador",
               "bond_en": "Stalker's Cries",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -9614,7 +9744,7 @@
               "bond_es": "Pináculo del alba",
               "bond_en": "Spire of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -9692,7 +9822,7 @@
               "bond_es": "Colmillos del Alba",
               "bond_en": "Fangs of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Vigilia oscura",
@@ -9770,7 +9900,7 @@
               "bond_es": "Desdén del acechador",
               "bond_en": "Stalker's Scorn",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Vigilia oscura",
@@ -9848,7 +9978,7 @@
               "bond_es": "Caída de la noche",
               "bond_en": "Fall of Night",
               "bond_tag": "shrowd",
-              "bond_ue": "Shrowd (Astucia +3): +50 % de daño por debajo del 20 % de vida (sinergia brutal con Fuego +6)",
+              "bond_ue": "+50 % daño por debajo del 20 % de vida",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -9926,7 +10056,7 @@
               "bond_es": "Segador de la noche",
               "bond_en": "Reaper of Night",
               "bond_tag": "shrowd",
-              "bond_ue": "Shrowd (Astucia +3): +50 % de daño por debajo del 20 % de vida (sinergia brutal con Fuego +6)",
+              "bond_ue": "+50 % daño por debajo del 20 % de vida",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -10004,7 +10134,7 @@
               "bond_es": "Margen de la noche",
               "bond_en": "Verge of Night",
               "bond_tag": "shrowd",
-              "bond_ue": "Shrowd (Astucia +3): +50 % de daño por debajo del 20 % de vida (sinergia brutal con Fuego +6)",
+              "bond_ue": "+50 % daño por debajo del 20 % de vida",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -10082,7 +10212,7 @@
               "bond_es": "Gritos del acechador",
               "bond_en": "Stalker's Cries",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -10170,7 +10300,7 @@
               "bond_es": "Púa del acechador",
               "bond_en": "Stalker's Spike",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -10248,7 +10378,7 @@
               "bond_es": "Trampa del acechador",
               "bond_en": "Stalker's Trap",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -10326,7 +10456,7 @@
               "bond_es": "Desdén del acechador",
               "bond_en": "Stalker's Scorn",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Vigilia oscura",
@@ -10404,7 +10534,7 @@
               "bond_es": "Rotura del alba",
               "bond_en": "Break of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Vigilia oscura",
@@ -10482,7 +10612,7 @@
               "bond_es": "Filo del alba",
               "bond_en": "Edge of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Ojo del enjambre",
@@ -10560,7 +10690,7 @@
               "bond_es": "Golpe del acechador",
               "bond_en": "Stalker's Strike",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Yelmo llameante",
@@ -10638,7 +10768,7 @@
               "bond_es": "Gritos del acechador",
               "bond_en": "Stalker's Cries",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Yelmo llameante",
@@ -10724,7 +10854,7 @@
               "bond_es": "Pináculo del alba",
               "bond_en": "Spire of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Vigilia oscura",
@@ -10802,7 +10932,7 @@
               "bond_es": "Trampa del acechador",
               "bond_en": "Stalker's Trap",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -10880,7 +11010,7 @@
               "bond_es": "Desdén del acechador",
               "bond_en": "Stalker's Scorn",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Vigilia oscura",
@@ -10958,7 +11088,7 @@
               "bond_es": "Rotura del alba",
               "bond_en": "Break of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Vigilia oscura",
@@ -11036,7 +11166,7 @@
               "bond_es": "Filo del alba",
               "bond_en": "Edge of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Ojo del enjambre",
@@ -11114,7 +11244,7 @@
               "bond_es": "Golpe del acechador",
               "bond_en": "Stalker's Strike",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Yelmo llameante",
@@ -11192,7 +11322,7 @@
               "bond_es": "Gritos del acechador",
               "bond_en": "Stalker's Cries",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Yelmo llameante",
@@ -11278,7 +11408,7 @@
               "bond_es": "Pináculo del alba",
               "bond_en": "Spire of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Vigilia oscura",
@@ -11356,7 +11486,7 @@
               "bond_es": "Colmillos del Alba",
               "bond_en": "Fangs of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Vigilia oscura",
@@ -11434,7 +11564,7 @@
               "bond_es": "Desdén del acechador",
               "bond_en": "Stalker's Scorn",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Capucha hechizada",
@@ -11512,7 +11642,7 @@
               "bond_es": "Rotura del alba",
               "bond_en": "Break of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Capucha hechizada",
@@ -11590,7 +11720,7 @@
               "bond_es": "Filo del alba",
               "bond_en": "Edge of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Ojo del enjambre",
@@ -11668,7 +11798,7 @@
               "bond_es": "Golpe del acechador",
               "bond_en": "Stalker's Strike",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Capucha hechizada",
@@ -11746,7 +11876,7 @@
               "bond_es": "Gritos del acechador",
               "bond_en": "Stalker's Cries",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Vigilia oscura",
@@ -11832,7 +11962,7 @@
               "bond_es": "Desgarro de Frostwülf",
               "bond_en": "Frostwülf's Rip",
               "bond_tag": "frostwulf",
-              "bond_ue": "Frostwülf (Galvanizada +3): géiser tras farol + 125 escudos acumulables (máx. 600)",
+              "bond_ue": "Géiser tras farol (70 daño) + 125 escudos acumulables (máx. 600)",
               "element": "frost",
               "armour": [
                 "Vigilia oscura",
@@ -11910,7 +12040,7 @@
               "bond_es": "Desolladores de Frostwülf",
               "bond_en": "Frostwülf's Skinners",
               "bond_tag": "frostwulf",
-              "bond_ue": "Frostwülf (Galvanizada +3): géiser tras farol + 125 escudos acumulables (máx. 600)",
+              "bond_ue": "Géiser tras farol (70 daño) + 125 escudos acumulables (máx. 600)",
               "element": "frost",
               "armour": [
                 "Vigilia oscura",
@@ -11988,7 +12118,7 @@
               "bond_es": "Barridos de Frostwülf",
               "bond_en": "Frostwülf's Tacklers",
               "bond_tag": "frostwulf",
-              "bond_ue": "Frostwülf (Galvanizada +3): géiser tras farol + 125 escudos acumulables (máx. 600)",
+              "bond_ue": "Géiser tras farol (70 daño) + 125 escudos acumulables (máx. 600)",
               "element": "frost",
               "armour": [
                 "Vigilia oscura",
@@ -12066,7 +12196,7 @@
               "bond_es": "Masticador de Frostwülf",
               "bond_en": "Frostwülf's Slam",
               "bond_tag": "frostwulf",
-              "bond_ue": "Frostwülf (Galvanizada +3): géiser tras farol + 125 escudos acumulables (máx. 600)",
+              "bond_ue": "Géiser tras farol (70 daño) + 125 escudos acumulables (máx. 600)",
               "element": "frost",
               "armour": [
                 "Vigilia oscura",
@@ -12144,7 +12274,7 @@
               "bond_es": "Masticador de Frostwülf",
               "bond_en": "Frostwülf's Chomp",
               "bond_tag": "frostwulf",
-              "bond_ue": "Frostwülf (Galvanizada +3): géiser tras farol + 125 escudos acumulables (máx. 600)",
+              "bond_ue": "Géiser tras farol (70 daño) + 125 escudos acumulables (máx. 600)",
               "element": "frost",
               "armour": [
                 "Vigilia oscura",
@@ -12222,7 +12352,7 @@
               "bond_es": "Mordisco de Frostwülf",
               "bond_en": "Frostwülf's Bite",
               "bond_tag": "frostwulf",
-              "bond_ue": "Frostwülf (Galvanizada +3): géiser tras farol + 125 escudos acumulables (máx. 600)",
+              "bond_ue": "Géiser tras farol (70 daño) + 125 escudos acumulables (máx. 600)",
               "element": "frost",
               "armour": [
                 "Vigilia oscura",
@@ -12300,7 +12430,7 @@
               "bond_es": "Congeladores de Frostwülf",
               "bond_en": "Frostwülf's Chillers",
               "bond_tag": "frostwulf",
-              "bond_ue": "Frostwülf (Galvanizada +3): géiser tras farol + 125 escudos acumulables (máx. 600)",
+              "bond_ue": "Géiser tras farol (70 daño) + 125 escudos acumulables (máx. 600)",
               "element": "frost",
               "armour": [
                 "Vigilia oscura",
@@ -12386,7 +12516,7 @@
               "bond_es": "Pináculo del alba",
               "bond_en": "Spire of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -12464,7 +12594,7 @@
               "bond_es": "Trampa del acechador",
               "bond_en": "Stalker's Trap",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -12542,7 +12672,7 @@
               "bond_es": "Desdén del acechador",
               "bond_en": "Stalker's Scorn",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Yelmo llameante",
@@ -12620,7 +12750,7 @@
               "bond_es": "Rotura del alba",
               "bond_en": "Break of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Vigilia oscura",
@@ -12698,7 +12828,7 @@
               "bond_es": "Filo del alba",
               "bond_en": "Edge of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Ojo del enjambre",
@@ -12776,7 +12906,7 @@
               "bond_es": "Golpe del acechador",
               "bond_en": "Stalker's Strike",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Yelmo llameante",
@@ -12854,7 +12984,7 @@
               "bond_es": "Gritos del acechador",
               "bond_en": "Stalker's Cries",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Yelmo llameante",
@@ -12940,7 +13070,7 @@
               "bond_es": "Pináculo del alba",
               "bond_en": "Spire of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Vigilia oscura",
@@ -13018,7 +13148,7 @@
               "bond_es": "Trampa del acechador",
               "bond_en": "Stalker's Trap",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Yelmo de Hilandero del Tiempo",
@@ -13096,7 +13226,7 @@
               "bond_es": "Desdén del acechador",
               "bond_en": "Stalker's Scorn",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Vigilia oscura",
@@ -13174,7 +13304,7 @@
               "bond_es": "Rotura del alba",
               "bond_en": "Break of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Vigilia oscura",
@@ -13252,7 +13382,7 @@
               "bond_es": "Filo del alba",
               "bond_en": "Edge of Dawn",
               "bond_tag": "rezakiri",
-              "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+              "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
               "element": "radiant",
               "armour": [
                 "Ojo del enjambre",
@@ -13330,7 +13460,7 @@
               "bond_es": "Golpe del acechador",
               "bond_en": "Stalker's Strike",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Yelmo llameante",
@@ -13408,7 +13538,7 @@
               "bond_es": "Gritos del acechador",
               "bond_en": "Stalker's Cries",
               "bond_tag": "riftstalker",
-              "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+              "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
               "element": "umbral",
               "armour": [
                 "Yelmo llameante",
@@ -13493,7 +13623,7 @@
           "bond_es": "Desgarro de Frostwülf",
           "bond_en": "Frostwülf's Rip",
           "bond_tag": "frostwulf",
-          "bond_ue": "Frostwülf (Galvanizada +3): géiser tras farol + 125 escudos acumulables (máx. 600)",
+          "bond_ue": "Géiser tras farol (70 daño) + 125 escudos acumulables (máx. 600)",
           "element": "frost",
           "armour": [
             "Vigilia oscura",
@@ -13571,7 +13701,7 @@
           "bond_es": "Trampa del acechador",
           "bond_en": "Stalker's Trap",
           "bond_tag": "riftstalker",
-          "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+          "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
           "element": "umbral",
           "armour": [
             "Vigilia oscura",
@@ -13649,7 +13779,7 @@
           "bond_es": "Barridos de Frostwülf",
           "bond_en": "Frostwülf's Tacklers",
           "bond_tag": "frostwulf",
-          "bond_ue": "Frostwülf (Galvanizada +3): géiser tras farol + 125 escudos acumulables (máx. 600)",
+          "bond_ue": "Géiser tras farol (70 daño) + 125 escudos acumulables (máx. 600)",
           "element": "frost",
           "armour": [
             "Vigilia oscura",
@@ -13727,7 +13857,7 @@
           "bond_es": "Masticador de Frostwülf",
           "bond_en": "Frostwülf's Slam",
           "bond_tag": "frostwulf",
-          "bond_ue": "Frostwülf (Galvanizada +3): géiser tras farol + 125 escudos acumulables (máx. 600)",
+          "bond_ue": "Géiser tras farol (70 daño) + 125 escudos acumulables (máx. 600)",
           "element": "frost",
           "armour": [
             "Vigilia oscura",
@@ -13805,7 +13935,7 @@
           "bond_es": "Masticador de Frostwülf",
           "bond_en": "Frostwülf's Chomp",
           "bond_tag": "frostwulf",
-          "bond_ue": "Frostwülf (Galvanizada +3): géiser tras farol + 125 escudos acumulables (máx. 600)",
+          "bond_ue": "Géiser tras farol (70 daño) + 125 escudos acumulables (máx. 600)",
           "element": "frost",
           "armour": [
             "Vigilia oscura",
@@ -13883,7 +14013,7 @@
           "bond_es": "Mordisco de Frostwülf",
           "bond_en": "Frostwülf's Bite",
           "bond_tag": "frostwulf",
-          "bond_ue": "Frostwülf (Galvanizada +3): géiser tras farol + 125 escudos acumulables (máx. 600)",
+          "bond_ue": "Géiser tras farol (70 daño) + 125 escudos acumulables (máx. 600)",
           "element": "frost",
           "armour": [
             "Vigilia oscura",
@@ -13961,7 +14091,7 @@
           "bond_es": "Congeladores de Frostwülf",
           "bond_en": "Frostwülf's Chillers",
           "bond_tag": "frostwulf",
-          "bond_ue": "Frostwülf (Galvanizada +3): géiser tras farol + 125 escudos acumulables (máx. 600)",
+          "bond_ue": "Géiser tras farol (70 daño) + 125 escudos acumulables (máx. 600)",
           "element": "frost",
           "armour": [
             "Vigilia oscura",
@@ -14042,7 +14172,7 @@
           "bond_es": "Púa del acechador",
           "bond_en": "Stalker's Spike",
           "bond_tag": "riftstalker",
-          "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+          "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
           "element": "umbral",
           "armour": [
             "Vigilia oscura",
@@ -14120,7 +14250,7 @@
           "bond_es": "Trampa del acechador",
           "bond_en": "Stalker's Trap",
           "bond_tag": "riftstalker",
-          "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+          "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
           "element": "umbral",
           "armour": [
             "Vigilia oscura",
@@ -14198,7 +14328,7 @@
           "bond_es": "Desdén del acechador",
           "bond_en": "Stalker's Scorn",
           "bond_tag": "riftstalker",
-          "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+          "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
           "element": "umbral",
           "armour": [
             "Vigilia oscura",
@@ -14276,7 +14406,7 @@
           "bond_es": "Rotura del alba",
           "bond_en": "Break of Dawn",
           "bond_tag": "rezakiri",
-          "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+          "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
           "element": "radiant",
           "armour": [
             "Ojo del enjambre",
@@ -14354,7 +14484,7 @@
           "bond_es": "Filo del alba",
           "bond_en": "Edge of Dawn",
           "bond_tag": "rezakiri",
-          "bond_ue": "Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)",
+          "bond_ue": "12 % probabilidad de golpe doble (×1,12 multiplicativo real)",
           "element": "radiant",
           "armour": [
             "Ojo del enjambre",
@@ -14432,7 +14562,7 @@
           "bond_es": "Golpe del acechador",
           "bond_en": "Stalker's Strike",
           "bond_tag": "riftstalker",
-          "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+          "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
           "element": "umbral",
           "armour": [
             "Vigilia oscura",
@@ -14510,7 +14640,7 @@
           "bond_es": "Gritos del acechador",
           "bond_en": "Stalker's Cries",
           "bond_tag": "riftstalker",
-          "bond_ue": "Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)",
+          "bond_ue": "Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)",
           "element": "umbral",
           "armour": [
             "Vigilia oscura",

@@ -155,16 +155,31 @@ OMNICELL_META = {
     3: {'en': 'Iceborne', 'es': 'Glacial (Iceborne)'},
 }
 
-# Verified Bond Unique Effect tags
+# COMPLETE Verified Bond Unique Effect table (ALL 20 Behemoth bond families + event bonds from weapons.json!)
 BOND_UE_DESC = {
-    'shrowd': 'Shrowd (Astucia +3): +50 % de daño por debajo del 20 % de vida (sinergia brutal con Fuego +6)',
-    'riftstalker': 'Riftstalker (Frenesí asesino +3): orbes de sombra (+2,25 % daño c/u, se duplica con ≥5 orbes → +22–31 %)',
-    'rezakiri': 'Rezakiri (Astucia +3): 12 % de probabilidad de golpe doble (multiplicador real ×1,12)',
-    'hellion': 'Hellion (Dominación +3): cada 8.º golpe inflige +225 daño plano + gran daño ígneo',
-    'sahvyt': 'Sahvyt (Pulso +3): proyectil bumerán de 325 daño eléctrico multi-impacto (esquivar reduce CD)',
-    'frostwulf': 'Frostwülf (Galvanizada +3): géiser tras farol + 125 escudos acumulables (máx. 600)',
-    'skarn': 'Skarn (Noqueador +3): +250 escudos acumulables al usar farol (máx. 600)',
-    'kharabak': 'Kharabak (Tormenta de espadas +3): hojas giratorias Terra que explotan',
+    'shrowd': {'el': 'Umbrío', 'perk': 'Astucia +3', 'ue': '+50 % daño por debajo del 20 % de vida', 'verdict': 'Techo #1 en 1.14.6 con Fuego +6 (~88 % uptime). Poco fiable en 1.12.0 sin Fuego.'},
+    'rezakiri': {'el': 'Radiante', 'perk': 'Astucia +3', 'ue': '12 % probabilidad de golpe doble (×1,12 multiplicativo real)', 'verdict': 'Top #1–#2 universal (especialmente en 1.12.0 y con tónicos).'},
+    'riftstalker': {'el': 'Umbrío', 'perk': 'Frenesí asesino +3', 'ue': 'Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)', 'verdict': 'Top #1–#2 en armas rápidas; ahorra ranura de Frenesí asesino +3.'},
+    'silver_sword': {'el': 'Gélido (Evento 1.12.x)', 'perk': 'Guardián +3 y Galvanizada +3', 'ue': '+50 % Escudos, +30 % Curación, +300 Vida máx. + Duendes gélidos (+60 daño)', 'verdict': 'Solo Espada (1.14.6). BIS absoluto para Espada con Bastión + Galvanizada.'},
+    'frostwulf': {'el': 'Gélido', 'perk': 'Galvanizada +3', 'ue': 'Géiser tras farol (70 daño) + 125 escudos acumulables (máx. 600)', 'verdict': 'BIS para Bastión + Galvanizada en todas las armas (salvo Espada Plateada en 1.14.6).'},
+    'sahvyt': {'el': 'Eléctrico', 'perk': 'Pulso +3', 'ue': 'Proyectil bumerán de 325 daño eléctrico multi-impacto (esquivar reduce CD)', 'verdict': 'Muy sólido con Pulso +3; ligeramente por debajo de Shrowd/Rezakiri/Riftstalker en daño puro.'},
+    'hellion': {'el': 'Ígneo', 'perk': 'Dominación +3', 'ue': 'Cada 5.º–15.º golpe inflige +225 daño plano + gran daño ígneo', 'verdict': 'Fuerte en armas rápidas con Dominación; pierde frente a ×1,12 de Rezakiri al escalar crítico.'},
+    'drask': {'el': 'Eléctrico', 'perk': 'Afinación / Evasión aethérica +3', 'ue': '+30 % daño a Cabezas (Hacha/Martillo) o Colas (Espada/Cuchillas)', 'verdict': 'Fuerte en Hacha/Martillo si golpeas cabeza (>65 %); su ventaja innata limita la build.'},
+    'alyra': {'el': 'Radiante', 'perk': 'Afinación aethérica +3', 'ue': 'Al usar farol: Glifo rojo (1500 daño radiante) o azul (150 escudos, máx. 600)', 'verdict': 'Versátil (daño o escudos), pero cede ante Rezakiri (×1,12) y Frostwülf.'},
+    'valomyr': {'el': 'Radiante', 'perk': 'Cazadora de aether +3', 'ue': 'Carga periódica de +700 daño radiante (más rápida a vida alta)', 'verdict': 'Decente en builds de vida llena (Glacial/Tenaz), incompatible con Fuego/Revenant.'},
+    'pangar': {'el': 'Gélido', 'perk': 'Noqueador / Golpes pesados +3', 'ue': 'Marca gélida cada 90 s: 2500 daño (3750 al detonarla)', 'verdict': 'Buen burst en peleas muy cortas, pero bajo DPS sostenido y ventaja innata no-DPS.'},
+    'phaelanx': {'el': 'Ígneo', 'perk': 'Evasión aethérica +3', 'ue': 'Carga hasta 4 misiles (175→700 c/u) al golpear y los dispara al esquivar (45 s CD)', 'verdict': 'Burst decente (~1750/45 s), superado por Hellion/Rezakiri/Shrowd.'},
+    'skarn': {'el': 'Terra', 'perk': 'Noqueador / Golpes pesados +3', 'ue': 'Al usar farol: +250 escudos acumulables (máx. 600)', 'verdict': 'Alternativa de escudos a Frostwülf, pero pierde Galvanizada +3 innato.'},
+    'kharabak': {'el': 'Terra', 'perk': 'Tormenta de espadas / Deconstrucción +3', 'ue': 'Hojas giratorias Terra (75 daño) que aceleran y explotan', 'verdict': 'Mejor opción Terra de daño directo, pero ventaja innata no sube daño de núcleo.'},
+    'boreus': {'el': 'Gélido', 'perk': 'Acondicionamiento +3', 'ue': 'Genera Duendes gélidos (+60 daño plano por golpe, máx. 4)', 'verdict': 'Daño plano modesto y Acondicionamiento +3 no aporta DPS.'},
+    'koshai': {'el': 'Terra', 'perk': 'Afilado +3', 'ue': 'Tras 4 s sin atacar, siguientes 2–4 golpes infligen +50 % daño', 'verdict': 'Solo útil para memes de un golpe con Hacha; pésimo en DPS sostenido.'},
+    'charrogg': {'el': 'Ígneo', 'perk': 'Cazadora de aether +3', 'ue': 'Tras gastar 50–150 de resistencia, cono de fuego (+200 daño ígneo)', 'verdict': 'Daño plano muy bajo frente a Hellion.'},
+    'embermane': {'el': 'Ígneo', 'perk': 'Furia Evasiva +3', 'ue': 'Cada 3.º–9.º golpe inflige +250 % daño a partes / +150 % aturdimiento / +300 herida', 'verdict': 'Furia Evasiva +3 es buena, pero su UE no añade daño de núcleo.'},
+    'skraev': {'el': 'Gélido', 'perk': 'Ágil +3', 'ue': 'Al esquivar deja 3 minas de hielo de 300 daño (30 s CD)', 'verdict': 'Daño bajo (~30 DPS) y ventaja innata defensiva.'},
+    'stormclaw': {'el': 'Eléctrico', 'perk': 'Energizada / Afinación aethérica +3', 'ue': 'Tras esquivar: +100 % carga de medidor / recarga potenciada / munición', 'verdict': 'Utilidad pura (útil en Espada/Martillo para cargar rápido, sin daño directo).'},
+    'nayzaga': {'el': 'Eléctrico', 'perk': 'Espinoso / Crueldad +3', 'ue': 'Curación al romper parte / aturdir / herir (0 daño directo)', 'verdict': 'Solo supervivencia; sin aporte ofensivo en UE.'},
+    'fenroar': {'el': 'Terra', 'perk': 'Parasitaria +3', 'ue': 'Plataforma aérea al saltar (250 daño Terra + interrupción)', 'verdict': 'Utilidad y Parasitaria +3, pero sin escalado de DPS.'},
+    'golden_claws': {'el': 'Radiante (Evento 1.13.x)', 'perk': 'Tormenta de espadas +3 y Ágil +3', 'ue': '+30 % daño a partes, -200 vida máx., +150 % daño a partes tras esquivar', 'verdict': 'Solo Golpeadores (1.14.6). Farmeo de partes, no sube daño de núcleo.'},
 }
 
 def classify_bond_tag(bond_en, element):
@@ -202,7 +217,12 @@ for wid, w in WEAPONS.items():
             except: pass
             parts_txt.append(d)
     ul = ' '.join(parts_txt).lower()
-    if 'under 20% health' in ul or 'under 20%' in ul:
+    wn = w['name']['en'].lower()
+    if 'silver sword' in wn:
+        BOND_TAG_BY_ID[int(wid)] = 'silver_sword'
+    elif 'golden claws' in wn:
+        BOND_TAG_BY_ID[int(wid)] = 'golden_claws'
+    elif 'under 20% health' in ul or 'under 20%' in ul:
         BOND_TAG_BY_ID[int(wid)] = 'shrowd'
     elif 'shadow orb' in ul:
         BOND_TAG_BY_ID[int(wid)] = 'riftstalker'
@@ -210,14 +230,40 @@ for wid, w in WEAPONS.items():
         BOND_TAG_BY_ID[int(wid)] = 'rezakiri'
     elif 'major blaze' in ul or ('blaze damage' in ul and 'hit in a row' in ul):
         BOND_TAG_BY_ID[int(wid)] = 'hellion'
-    elif 'boomerang' in ul or 'sahvyt' in w['name']['en'].lower():
+    elif 'boomerang' in ul or 'sahvyt' in wn:
         BOND_TAG_BY_ID[int(wid)] = 'sahvyt'
     elif 'geyser' in ul:
         BOND_TAG_BY_ID[int(wid)] = 'frostwulf'
     elif 'whirling blades' in ul:
         BOND_TAG_BY_ID[int(wid)] = 'kharabak'
-    elif '250 health shield' in ul or 'skarn' in w['name']['en'].lower():
+    elif '250 health shield' in ul or 'skarn' in wn:
         BOND_TAG_BY_ID[int(wid)] = 'skarn'
+    elif 'behemoth heads' in ul or 'behemoth tails' in ul:
+        BOND_TAG_BY_ID[int(wid)] = 'drask'
+    elif 'glyph' in ul:
+        BOND_TAG_BY_ID[int(wid)] = 'alyra'
+    elif '700 bonus radiant' in ul:
+        BOND_TAG_BY_ID[int(wid)] = 'valomyr'
+    elif 'frost brand' in ul:
+        BOND_TAG_BY_ID[int(wid)] = 'pangar'
+    elif 'homing missile' in ul:
+        BOND_TAG_BY_ID[int(wid)] = 'phaelanx'
+    elif 'frost sprites' in ul:
+        BOND_TAG_BY_ID[int(wid)] = 'boreus'
+    elif 'not dealing damage for 4' in ul:
+        BOND_TAG_BY_ID[int(wid)] = 'koshai'
+    elif 'cone of flame' in ul:
+        BOND_TAG_BY_ID[int(wid)] = 'charrogg'
+    elif 'part damage' in ul or 'stagger damage' in ul or 'wound damage' in ul:
+        BOND_TAG_BY_ID[int(wid)] = 'embermane'
+    elif 'ice mines' in ul:
+        BOND_TAG_BY_ID[int(wid)] = 'skraev'
+    elif 'bonus meter' in ul or 'mantra timeout' in ul or 'reload 3 aethercharged' in ul or 'empowered reload' in ul:
+        BOND_TAG_BY_ID[int(wid)] = 'stormclaw'
+    elif 'heal for' in ul or 'lifesteal vs wounded' in ul:
+        BOND_TAG_BY_ID[int(wid)] = 'nayzaga'
+    elif 'platform of stone' in ul:
+        BOND_TAG_BY_ID[int(wid)] = 'fenroar'
     else:
         BOND_TAG_BY_ID[int(wid)] = w.get('element') or 'other'
 
@@ -227,11 +273,11 @@ def evaluate_build(wtype, perks_dict, omni_id, lantern_id, version='1.14.6', ton
 
     # 1. Shields
     shields = 0
-    if omni_id == 1: shields += 500 * 1.15
-    if lantern_id == 7: shields += 450 * (1.15 if omni_id == 1 else 1.0)
-    if bond_tag == 'frostwulf': shields += 350 * (1.15 if omni_id == 1 else 1.0)
-    elif bond_tag == 'skarn': shields += 350 * (1.15 if omni_id == 1 else 1.0)
-    if p('Conservation') >= 3: shields += 200 if p('Conservation') == 3 else 400
+    shield_mult = 1.0 + (0.15 if omni_id == 1 else 0.0) + (0.50 if bond_tag == 'silver_sword' else 0.0)
+    if omni_id == 1: shields += 500 * shield_mult
+    if lantern_id == 7: shields += 450 * shield_mult
+    if bond_tag in ('frostwulf', 'skarn', 'alyra'): shields += 350 * shield_mult
+    if p('Conservation') >= 3: shields += (200 if p('Conservation') == 3 else 400) * shield_mult
 
     # 2. Lantern uptime
     lantern_cd = 18.0
@@ -357,6 +403,25 @@ def evaluate_build(wtype, perks_dict, omni_id, lantern_id, version='1.14.6', ton
         ue_flat_dps = 85.0
     elif bond_tag == 'frostwulf':
         ue_flat_dps = 42.0
+    elif bond_tag == 'silver_sword':
+        ue_flat_dps = 38.0 # Frost sprites +60 dmg on special + +50% shields already applied above!
+    elif bond_tag == 'drask':
+        # +30% vs Head (Axe/Hammer ~65% uptime -> +19.5%) or Tail (Sword/CB ~25% uptime -> +7.5%)
+        raw_dmg += 0.195 if wtype in ('axe', 'hammer') else 0.075
+    elif bond_tag == 'alyra':
+        ue_flat_dps = 75.0 # Red Glyph 1500 radiant / ~20s lantern CD
+    elif bond_tag == 'valomyr':
+        ue_flat_dps = 55.0 if p('Fire') == 0 and omni_id != 5 else 25.0
+    elif bond_tag == 'pangar':
+        ue_flat_dps = 42.0 # 3750 / 90s
+    elif bond_tag == 'phaelanx':
+        ue_flat_dps = 40.0 # 1750 / 45s
+    elif bond_tag == 'boreus':
+        ue_flat_dps = 32.0
+    elif bond_tag == 'skraev':
+        ue_flat_dps = 30.0
+    elif bond_tag == 'charrogg':
+        ue_flat_dps = 22.0
     elif bond_tag == 'kharabak':
         ue_flat_dps = 55.0
 
@@ -567,7 +632,7 @@ def solve_legal_build(wtype, target_perks, omni_id, lantern_id, version='1.14.6'
                                 'bond_es': bond['es'],
                                 'bond_en': bond['en'],
                                 'bond_tag': btag,
-                                'bond_ue': BOND_UE_DESC.get(btag, ''),
+                                'bond_ue': f"{BOND_UE_DESC[btag]['ue']}" if btag in BOND_UE_DESC else '',
                                 'element': leg['element'],
                                 'armour': [h['es'], t['es'], ar['es'], lg['es']],
                                 'parts_es': wp['parts_es'],
@@ -580,16 +645,16 @@ def generate_candidates(wtype, omni_id, version='1.14.6', tonics=False, safe_mod
 
     if omni_id == 1:
         lanterns = [7]
-        bond_tags = ['frostwulf', 'skarn', 'rezakiri']
+        bond_tags = ['silver_sword', 'frostwulf', 'skarn', 'alyra', 'rezakiri']
     elif omni_id == 4:
         lanterns = [6, 1]
-        bond_tags = ['shrowd', 'rezakiri', 'riftstalker', 'sahvyt', 'hellion']
+        bond_tags = ['shrowd', 'rezakiri', 'riftstalker', 'sahvyt', 'hellion', 'drask', 'alyra', 'valomyr', 'phaelanx', 'embermane']
     elif omni_id == 5:
         lanterns = [7, 6, 1]
-        bond_tags = ['rezakiri', 'riftstalker', 'sahvyt', 'hellion', 'shrowd']
+        bond_tags = ['rezakiri', 'riftstalker', 'sahvyt', 'hellion', 'shrowd', 'drask', 'alyra', 'embermane']
     else:
         lanterns = [6, 1, 7]
-        bond_tags = ['shrowd', 'rezakiri', 'riftstalker', 'sahvyt', 'hellion']
+        bond_tags = ['shrowd', 'rezakiri', 'riftstalker', 'sahvyt', 'hellion', 'drask', 'alyra', 'valomyr', 'phaelanx', 'embermane']
 
     if tonics:
         insight_opts = [{'Catalyst': 6}]
@@ -721,6 +786,12 @@ def generate_candidates(wtype, omni_id, version='1.14.6', tonics=False, safe_mod
                     if btag == 'sahvyt' and 'Pulse' not in v: continue
                     if btag == 'hellion' and 'Overpower' not in v: continue
                     if btag == 'frostwulf' and 'Galvanized' not in v: continue
+                    if btag == 'silver_sword' and (wtype != 'sword' or version == '1.12.0' or 'Galvanized' not in v): continue
+                    if btag == 'drask' and 'Aetheric Attunement' not in v and 'Aetheric Evasion' not in v: continue
+                    if btag == 'alyra' and 'Aetheric Attunement' not in v: continue
+                    if btag == 'valomyr' and 'Aetherhunter' not in v: continue
+                    if btag == 'phaelanx' and 'Aetheric Evasion' not in v: continue
+                    if btag == 'embermane' and 'Evasive Fury' not in v: continue
                     for lid in lanterns:
                         key = (tuple(sorted(v.items())), lid, btag)
                         if key in seen: continue
