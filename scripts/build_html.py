@@ -196,10 +196,61 @@ h1 {{
   color: #fff;
 }}
 .tier-S {{ background: linear-gradient(135deg, #ea580c, #c2410c); }}
-.tier-A {{ background: linear-gradient(135deg, #d97706, #b45309); }}
-.tier-B {{ background: linear-gradient(135deg, #2563eb, #1d4ed8); }}
-.tier-C {{ background: linear-gradient(135deg, #475569, #334155); }}
-.tier-D {{ background: linear-gradient(135deg, #374151, #1f2937); }}
+.tier-A {{ background: linear-gradient(135deg, #eab308, #ca8a04); color: #1a1302; }}
+.tier-B {{ background: linear-gradient(135deg, #3b82f6, #1d4ed8); }}
+.tier-C {{ background: linear-gradient(135deg, #14b8a6, #0f766e); }}
+.tier-D {{ background: linear-gradient(135deg, #64748b, #334155); }}
+.tier-group {{
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 18px;
+  background: var(--card);
+}}
+.tier-group-head {{
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+}}
+.tier-group-S {{ border-left-color: #ea580c; }}
+.tier-group-S .tier-group-head {{ background: rgba(234,88,12,0.14); border-bottom-color: rgba(234,88,12,0.35); }}
+.tier-group-A {{ border-left-color: #eab308; }}
+.tier-group-A .tier-group-head {{ background: rgba(234,179,8,0.13); border-bottom-color: rgba(234,179,8,0.35); }}
+.tier-group-B {{ border-left-color: #3b82f6; }}
+.tier-group-B .tier-group-head {{ background: rgba(59,130,246,0.13); border-bottom-color: rgba(59,130,246,0.35); }}
+.tier-group-C {{ border-left-color: #14b8a6; }}
+.tier-group-C .tier-group-head {{ background: rgba(20,184,166,0.13); border-bottom-color: rgba(20,184,166,0.35); }}
+.tier-group-D {{ border-left-color: #64748b; }}
+.tier-group-D .tier-group-head {{ background: rgba(100,116,139,0.14); border-bottom-color: rgba(100,116,139,0.35); }}
+.w-card.t-S {{ border-left: 5px solid #ea580c; }}
+.w-card.t-A {{ border-left: 5px solid #eab308; }}
+.w-card.t-B {{ border-left: 5px solid #3b82f6; }}
+.w-card.t-C {{ border-left: 5px solid #14b8a6; }}
+.tier-divider {{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}}
+.tier-divider::after {{
+  content: '';
+  flex: 1;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.35;
+}}
+.td-S {{ color: #fb923c; }}
+.td-A {{ color: #facc15; }}
+.td-B {{ color: #60a5fa; }}
+.td-C {{ color: #2dd4bf; }}
 .pct-lbl {{
   font: 700 18px/1 'Inter', sans-serif;
   color: var(--ink);
@@ -449,10 +500,16 @@ function renderTier() {{
   }}
 
   html += `<div class="grid">`;
+  let lastTier = null;
   for (const {{ wt, top, alts }} of entries) {{
     const winfo = DATA.weapons[wt];
     const pct = (top.eval.total_dps / maxDps * 100);
     const tl = tierFromPct(pct);
+    if (tl !== lastTier) {{
+      lastTier = tl;
+      const tLabel = {{S:'Tier S · Meta dominante (≥90 %)', A:'Tier A · Muy fuerte (78–89 %)', B:'Tier B · Competitiva (68–77 %)', C:'Tier C · Situacional'}}[tl];
+      html += `<div class="tier-divider td-${{tl}}">${{tLabel}}</div>`;
+    }}
     const discNote = (ver === '1.12.0' && top.omni_id === 2) ? `<span class="badge warn">Aún no tienes Disciplina (ver alt. abajo)</span>` : '';
     const gcBadge = top.eval.glass_cannon ? `<span class="badge bad">🔥 Glass Cannon (Fuego / Shrowd &lt;20% vida)</span>` : '';
     const woundBadge = winfo.can_wound
@@ -460,7 +517,7 @@ function renderTier() {{
       : `<span class="badge">Sin Herida nativa</span>`;
 
     html += `
-      <article class="card w-card">
+      <article class="card w-card t-${{tl}}">
         <div class="tier-box">
           <div class="tier-letter tier-${{tl}}">${{tl}}</div>
           <div class="pct-lbl">${{pct.toFixed(1)}}%</div>
@@ -684,12 +741,12 @@ function renderAudit() {{
           D: 'No recomendadas para DPS sostenido'
         }}[tl];
         return `
-          <div style="margin-bottom:14px">
-            <div style="display:flex;align-items:center;gap:10px;margin:0 0 8px">
-              <span class="tier-letter tier-${{tl}}" style="width:36px;height:36px;font-size:20px;border-radius:9px;display:inline-grid;flex:none">${{tl}}</span>
-              <div><b>Tier ${{tl}}</b> <span style="font-size:13px;color:var(--mut)">· ${{tierDesc}}</span></div>
+          <div class="tier-group tier-group-${{tl}}">
+            <div class="tier-group-head">
+              <span class="tier-letter tier-${{tl}}" style="width:38px;height:38px;font-size:21px;border-radius:9px;display:inline-grid;flex:none">${{tl}}</span>
+              <div><b style="font-size:16px">Tier ${{tl}}</b> <span style="font-size:13px;color:var(--mut)">· ${{tierDesc}}</span></div>
             </div>
-            <div class="tbl-wrap">
+            <div style="overflow-x:auto">
               <table>
                 <thead><tr><th style="width:15%">Familia</th><th style="width:13%">Elemento</th><th style="width:18%">Ventaja innata</th><th style="width:28%">Efecto único real (weapons.json)</th><th style="width:26%">Veredicto</th></tr></thead>
                 <tbody>
