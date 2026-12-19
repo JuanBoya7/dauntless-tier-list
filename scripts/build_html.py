@@ -199,6 +199,7 @@ h1 {{
 .tier-A {{ background: linear-gradient(135deg, #d97706, #b45309); }}
 .tier-B {{ background: linear-gradient(135deg, #2563eb, #1d4ed8); }}
 .tier-C {{ background: linear-gradient(135deg, #475569, #334155); }}
+.tier-D {{ background: linear-gradient(135deg, #374151, #1f2937); }}
 .pct-lbl {{
   font: 700 18px/1 'Inter', sans-serif;
   color: var(--ink);
@@ -670,24 +671,43 @@ function renderAudit() {{
     </div>
 
     <div class="card" style="margin-bottom:14px">
-      <h3 style="margin-top:0">Catálogo completo de Efectos Únicos de Armas (23 familias verificadas en weapons.json)</h3>
-      <p style="font-size:13px;color:var(--mut);margin:0 0 10px">Todas las familias de vínculos del juego fueron revisadas. Las armas <b>Neutrales</b> (Gnasher, Shrike, Quillshot) no pueden vincularse a legendarias (pierden 2 ranuras prismáticas y habilidad legendaria), y las <b>Exóticas</b> (El Hambre, La Mano de Dios, Edicto Fundido, Soles Gemelos) no aceptan vínculos ni especiales estándar.</p>
-      <div class="tbl-wrap">
-      <table>
-        <thead><tr><th>Familia</th><th>Elemento</th><th>Ventaja innata</th><th>Efecto único real (weapons.json)</th><th>Veredicto en DPS</th></tr></thead>
-        <tbody>
-          ${{Object.entries(DATA.bond_ues || {{}}).map(([k, info]) => `
-            <tr>
-              <td><b>${{esc(k.replace('_',' ').toUpperCase())}}</b></td>
-              <td>${{esc(info.el)}}</td>
-              <td><span class="badge">${{esc(info.perk)}}</span></td>
-              <td style="font-size:13px">${{esc(info.ue)}}</td>
-              <td style="font-size:13px;color:var(--mut)">${{esc(info.verdict)}}</td>
-            </tr>
-          `).join('')}}
-        </tbody>
-      </table>
-      </div>
+      <h3 style="margin-top:0">Tier List de Efectos Únicos de Armas · S a D (23 familias verificadas en weapons.json)</h3>
+      <p style="font-size:13px;color:var(--mut);margin:0 0 12px">Clasificación de mejor a peor según su aporte real al DPS sostenido y su ventaja innata (+3). Las armas <b>Neutrales</b> (Gnasher, Shrike, Quillshot) no pueden vincularse a legendarias, y las <b>Exóticas</b> (El Hambre, La Mano de Dios, Edicto Fundido, Soles Gemelos) no aceptan vínculos ni especiales estándar.</p>
+      ${{['S','A','B','C','D'].map(tl => {{
+        const rows = Object.entries(DATA.bond_ues || {{}}).filter(([_, info]) => info.tier === tl);
+        if (!rows.length) return '';
+        const tierDesc = {{
+          S: 'Meta absoluto · definen las mejores builds del juego',
+          A: 'Muy fuertes · competitivas o meta por arma/elemento',
+          B: 'Viables · buen nicho, burst corto o alternativa de escudos',
+          C: 'Utilidad o farmeo · bajo aporte al daño de núcleo',
+          D: 'No recomendadas para DPS sostenido'
+        }}[tl];
+        return `
+          <div style="margin-bottom:14px">
+            <div style="display:flex;align-items:center;gap:10px;margin:0 0 8px">
+              <span class="tier-letter tier-${{tl}}" style="width:36px;height:36px;font-size:20px;border-radius:9px;display:inline-grid;flex:none">${{tl}}</span>
+              <div><b>Tier ${{tl}}</b> <span style="font-size:13px;color:var(--mut)">· ${{tierDesc}}</span></div>
+            </div>
+            <div class="tbl-wrap">
+              <table>
+                <thead><tr><th style="width:15%">Familia</th><th style="width:13%">Elemento</th><th style="width:18%">Ventaja innata</th><th style="width:28%">Efecto único real (weapons.json)</th><th style="width:26%">Veredicto</th></tr></thead>
+                <tbody>
+                  ${{rows.map(([k, info]) => `
+                    <tr>
+                      <td><b>${{esc(k.replace('_',' ').toUpperCase())}}</b></td>
+                      <td>${{esc(info.el)}}</td>
+                      <td><span class="badge">${{esc(info.perk)}}</span></td>
+                      <td style="font-size:13px">${{esc(info.ue)}}</td>
+                      <td style="font-size:13px;color:var(--mut)">${{esc(info.verdict)}}</td>
+                    </tr>
+                  `).join('')}}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }}).join('')}}
     </div>
 
     <div class="two-col">
