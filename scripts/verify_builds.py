@@ -68,6 +68,9 @@ for ver in ('1.14.6', '1.12.0'):
             check(b, ver, wt)
     for wt, b in DATA['safe_builds'][ver].items():
         check(b, ver, wt)
+    for beh_el, wmap in DATA.get('by_element', {}).get(ver, {}).items():
+        for wt, b in wmap.items():
+            check(b, ver, wt)
 
 print(f'Verified {total} builds. Errors: {len(errors)}')
 for e in errors[:15]:

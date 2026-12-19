@@ -68,6 +68,10 @@ Todos comparten **30 s de enfriamiento base** (acelerado al infligir daño con e
 
 ## 4. Verificación y publicación
 
-- **180 builds generadas y verificadas** con `scripts/verify_builds.py` (`Errors: 0`).
+- **265 builds generadas y verificadas** con `scripts/verify_builds.py` (`Errors: 0`), cubriendo:
+  - Las 7 armas (sin/con tónicos) en 1.14.6 y 1.12.0, con **mods dinámicos** (`Cargador afortunado` en Repetidoras, `Cantimplora de leñador` en Hacha con tónicos, `Filo afilado` en Espada 1.12.0 con Tempestad, `Manantial salvaje` en Pica).
+  - Las 6 omnicélulas, incluyendo soporte de **2 ventajas innatas** para **La Espada de plata** (`Guardián +3` + `Galvanizada +3` = 39 pts, `+50 % escudos` en Bastión 1.14.6).
+  - Células de nicho del Guantelete (`Afán + Vigor`, `Conservación`) y las **23 familias de vínculos de armas** clasificadas en Tier S–D.
+  - Pestaña **Por Elemento del Behemoth** (ventaja elemental `+80 Poder ≈ +12 % daño real` para los 6 elementos) y toggles en vivo de **Reforja 10** y **Equipo 4J**.
 - **Repositorio GitHub:** `https://github.com/JuanBoya7/dauntless-tier-list`
 - **Web (GitHub Pages):** `https://juanboya7.github.io/dauntless-tier-list/`

@@ -419,7 +419,7 @@ th {{
   <header>
     <div>
       <h1>Dauntless Reforged · Tier List Verificada</h1>
-      <p class="subtitle">Builds optimizadas por arma con mecánicas verificadas en la Wiki oficial y la base de datos de Dauntless Builder (v1.14.6). 180 builds legales decodificadas y comprobadas, sin suposiciones erróneas.</p>
+      <p class="subtitle">Builds optimizadas por arma, omnicélula y elemento del Behemoth con mecánicas verificadas en la Wiki oficial y la base de datos de Dauntless Builder (v1.14.6). 265 builds legales decodificadas y comprobadas, con mods dinámicos, Espada Plateada (2 ventajas) y Reforja 10.</p>
     </div>
     <div class="ver-switch" id="verSwitch">
       <button data-ver="1.14.6" class="active">Definitiva 1.14.6</button>
@@ -429,9 +429,10 @@ th {{
 
   <nav class="nav" id="mainNav">
     <button data-tab="tier" class="active">🏆 Tier List por Arma</button>
+    <button data-tab="elem">🔥 Por Elemento</button>
     <button data-tab="omni">⚡ Por Omnicélula</button>
     <button data-tab="safe">🛡️ Seguras (Sin Depredador)</button>
-    <button data-tab="cmp">📊 Comparativa 1.14.6 vs 1.12.0</button>
+    <button data-tab="cmp">📊 1.14.6 vs 1.12.0</button>
     <button data-tab="audit">🔬 Auditoría y Mecánicas</button>
   </nav>
 
@@ -445,8 +446,35 @@ let state = {{
   ver: '1.14.6',
   tab: 'tier',
   tonics: 'no_tonics',
-  omniFilter: 'all'
+  elem: 'radiant',
+  reforge10: false,
+  team4: false
 }};
+
+function adjustEval(ev) {{
+  let dps = ev.total_dps;
+  let asPct = ev.as_pct;
+  let msPct = ev.ms_pct;
+  let extra = [];
+  if (state.reforge10) {{
+    // Slayer's Path Reforge 10: +5% AS (Strikers), +5% Power (Axe), +5% MS (Repeaters)
+    const newAs = Math.min(50, +(asPct + 5).toFixed(1));
+    const asRatio = (1 + newAs / 100) / (1 + asPct / 100);
+    dps = dps * asRatio * 1.05;
+    asPct = newAs;
+    msPct = +(msPct + 5).toFixed(1);
+    extra.push('Reforja 10 (+5% AS, +5% Poder, +5% MS)');
+  }}
+  if (state.team4) {{
+    // 4-player coordinated team: ally Pike wound Aether Rush (+15% AS/+15% dmg) + ally Reuse
+    const newAs = Math.min(50, +(asPct + 15).toFixed(1));
+    const asRatio = (1 + newAs / 100) / (1 + asPct / 100);
+    dps = dps * asRatio * 1.09;
+    asPct = newAs;
+    extra.push('Equipo 4J (Ataque de Éter aliado)');
+  }}
+  return {{ ...ev, total_dps: +dps.toFixed(1), as_pct: asPct, ms_pct: msPct, extra }};
+}}
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}}[c]));
 
@@ -479,7 +507,11 @@ function renderTier() {{
   const ver = state.ver;
   const mode = state.tonics;
   const byW = DATA.best_by_weapon[ver][mode];
-  const entries = Object.entries(byW).map(([wt, builds]) => ({{ wt, top: builds[0], alts: builds.slice(1) }}));
+  const entries = Object.entries(byW).map(([wt, builds]) => ({{
+    wt,
+    top: {{ ...builds[0], eval: adjustEval(builds[0].eval) }},
+    alts: builds.slice(1).map(b => ({{ ...b, eval: adjustEval(b.eval) }}))
+  }}));
   entries.sort((a, b) => b.top.eval.total_dps - a.top.eval.total_dps);
   const maxDps = entries[0].top.eval.total_dps;
 
@@ -488,9 +520,11 @@ function renderTier() {{
       <div class="pills">
         <button class="pill ${{mode==='no_tonics'?'active':''}}" onclick="setTonics('no_tonics')">Sin tónicos</button>
         <button class="pill ${{mode==='with_tonics'?'active':''}}" onclick="setTonics('with_tonics')">Con tónicos (Frenesí + Blitz + Éter)</button>
+        <button class="pill ${{state.reforge10?'active':''}}" onclick="toggleReforge()">⚡ Reforja 10 (+5% AS/Poder/MS)</button>
+        <button class="pill ${{state.team4?'active':''}}" onclick="toggleTeam()">👥 Equipo 4J (con Pica aliada)</button>
       </div>
       <div>
-        <span class="badge acc">${{ver === '1.14.6' ? '81 células (con Guantelete: Impulso, Reciclaje, Reutilización, Fuego)' : 'Solo tus 66 células · Tempestad +5%/4s · Bastión 175%/30s · Sin armas de evento post-1.12.0'}}</span>
+        <span class="badge acc">${{ver === '1.14.6' ? '81 células · Mods dinámicos · Espada Plateada' : '66 células · Tempestad +5%/4s · Bastión 175%/30s'}}</span>
       </div>
     </div>
   `;
@@ -801,9 +835,62 @@ function renderAudit() {{
   `;
 }}
 
+function renderElem() {{
+  const ver = state.ver;
+  const el = state.elem;
+  const einfo = DATA.elements[el];
+  const byEl = DATA.by_element[ver][el];
+  const entries = Object.entries(byEl).sort((a,b) => b[1].eval.elem_dps - a[1].eval.elem_dps);
+  const maxDps = entries[0][1].eval.elem_dps;
+
+  let html = `
+    <div class="bar">
+      <div class="pills">
+        ${{Object.entries(DATA.elements).map(([k, info]) =>
+          `<button class="pill ${{el===k?'active':''}}" onclick="setElem('${{k}}')">vs ${{esc(info.es.replace('Behemoth ',''))}}</button>`
+        ).join('')}}
+      </div>
+      <span class="badge acc">Ventaja Elemental (+80 Poder ≈ +12 % daño real) · Usa ${{esc(einfo.use_es)}}</span>
+    </div>
+    <div class="callout"><b>Contra ${{esc(einfo.es)}}:</b> equipar <b>${{esc(einfo.use_es)}}</b> otorga ventaja elemental (+80 Poder ≈ <b>×1,12</b> de daño real). Aquí tienes la mejor build legal de cada arma con ese elemento exacto en <b>${{ver}}</b>.</div>
+    <div class="grid">
+  `;
+  for (const [wt, b] of entries) {{
+    const pct = b.eval.elem_dps / maxDps * 100;
+    const tl = tierFromPct(pct);
+    const gcBadge = b.eval.glass_cannon ? `<span class="badge bad">🔥 Glass Cannon</span>` : '';
+    html += `
+      <article class="card w-card t-${{tl}}">
+        <div class="tier-box">
+          <div class="tier-letter tier-${{tl}}">${{tl}}</div>
+          <div class="pct-lbl">${{pct.toFixed(1)}}%</div>
+          <div class="dps-lbl">${{Math.round(b.eval.elem_dps)}} DPS</div>
+        </div>
+        <div>
+          <div class="w-head">
+            <h3>${{esc(DATA.weapons[wt].es)}} ${{gcBadge}}</h3>
+            <span class="badge acc">${{esc(b.omni_es)}} · ${{esc(b.lantern_es)}}</span>
+          </div>
+          ${{renderPerks(b.perks)}}
+          ${{renderStats(b.eval)}}
+          <div class="gear-row">
+            <b>Arma:</b> ${{esc(b.gear.weapon_es)}} + <b>${{esc(b.gear.bond_es)}}</b>${{b.gear.bond_ue ? ` <span class="badge">${{esc(b.gear.bond_ue)}}</span>` : ''}}<br>
+            <b>Especial/Mod:</b> ${{b.gear.parts_es.map(esc).join(' + ')}}<br>
+            <b>Armadura:</b> ${{b.gear.armour.map(esc).join(' · ')}}
+          </div>
+          <a class="btn-open" href="${{b.gear.url}}" target="_blank" rel="noopener">Abrir build elemental en Builder ↗</a>
+        </div>
+      </article>
+    `;
+  }}
+  html += `</div>`;
+  return html;
+}}
+
 function render() {{
   const app = document.getElementById('app');
   if (state.tab === 'tier') app.innerHTML = renderTier();
+  else if (state.tab === 'elem') app.innerHTML = renderElem();
   else if (state.tab === 'omni') app.innerHTML = renderOmni();
   else if (state.tab === 'safe') app.innerHTML = renderSafe();
   else if (state.tab === 'cmp') app.innerHTML = renderCompare();
@@ -811,6 +898,9 @@ function render() {{
 }}
 
 window.setTonics = mode => {{ state.tonics = mode; render(); }};
+window.setElem = el => {{ state.elem = el; render(); }};
+window.toggleReforge = () => {{ state.reforge10 = !state.reforge10; render(); }};
+window.toggleTeam = () => {{ state.team4 = !state.team4; render(); }};
 
 document.querySelectorAll('#verSwitch button').forEach(btn => {{
   btn.addEventListener('click', () => {{
