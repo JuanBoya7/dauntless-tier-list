@@ -38,14 +38,21 @@ Todos comparten **30 s de enfriamiento base** (acelerado al infligir daño con e
   - **Tónico Blitz:** +15 % AS 60 s → con **Catalizador +6**: +24 % AS 96 s (sujeto al tope de +50 %).
   - **Tónico de Éter:** +100 % recarga de farol 60 s → con **Catalizador +6**: +160 % 96 s.
 
-### D. Especiales y Mods corregidos al meta real
-- **Martillo:** `Rompetierras poderoso` + `Cargador antiguo` (en lugar de Salva conmocionante).
-- **Hacha:** `Embate siniestro` + `Cilindro sobrecargado` (4.ª acumulación de Determinación = +75 % daño bruto, en lugar de Embate incesante).
-- **Pica:** `Salto imprudente` + `Cabeza de lanza de verdugo`.
-- **Cuchillas:** `Danza del segador` + `Hojas de huracán`.
-- **Golpeadores:** `Choque del titán` + `Placa de golpe ciclónica`.
-- **Espada:** `Sobrecarga vengadora` + `Núcleo de hoja dinámico`.
-- **Repetidoras:** `Cámara de tirador` + `Empuñadura de capitán` + `Miras de precisión`.
+### D. Especiales, Mods y Efectos Únicos de Vínculo (weapons.json + parts.json)
+- **Shrowd (`Astucia +3`):** `+50 % daño por debajo del 20 % de vida`. En **1.14.6**, combinado con **Fuego +6** (drena 5 % HP/golpe hasta 1 HP sin matarte ni romper Depredador, +20 % AS y +30 % MS para Impulso +6), activa el +50 % casi toda la cacería (~88 % uptime) y es el techo absoluto de DPS en 6 de las 7 armas (Cuchillas, Golpeadores, Martillo, Hacha, Espada y Repetidoras). **Incompatibilidad clave:** Fuego NO sirve con Revenant porque a 1 HP no puedes drenar 500 HP para invocar los 5 zarcillos. En **1.12.0** (sin Fuego), Shrowd no es fiable (<20 % HP depende de recibir golpes o múltiples cargas de Revenant).
+- **Rezakiri (`Astucia +3`):** `12 % de probabilidad de golpe doble` → multiplicador real `×1,12` sobre todos los golpes del arma (líder en 1.12.0 y con tónicos).
+- **Riftstalker (`Frenesí asesino +3`):** orbes de sombra (`+2,25 %` c/u, se duplica con ≥5 orbes → `+22,5–31,5 %` en armas rápidas).
+- **Hellion (`Dominación +3`):** cada 8.º golpe inflige `+225 daño plano + gran daño ígneo` (fuerte en armas rápidas, flojo en Hacha/Martillo).
+- **Sahvyt (`Pulso +3`):** bumerán eléctrico de `325` daño multi-impacto (esquivar reduce CD).
+- **Frostwülf (`Galvanizada +3`):** géiser tras farol + `125` escudos acumulables (máx. 600) → mejor vínculo para Bastión + Galvanizada.
+- **Especiales y Mods verificados:**
+  - **Pica:** `Manantial salvaje` (+30 % prob. crítico en aura 10 s, superior a Salto imprudente con Impulso/Astucia) + `Cabeza de lanza de verdugo` (+8 % × 5 = +40 % daño).
+  - **Espada:** `Sobrecarga vengadora` (+20 % AS durante Sobrecarga — contado hacia el tope de +50 % AS — + contraataque 800 daño) + `Núcleo de hoja dinámico` (+30 % siguiente combo de Valor).
+  - **Repetidoras:** `Cámara de tirador` (+60 % daño de disparos a la parte marcada 10 s) + `Empuñadura de capitán` (+15 % AS 15 s) + `Cargador táctico` (-4 s CD al recargar potenciado en 0 balas).
+  - **Golpeadores:** `Rayo adamante` (900 → 1800 daño objetivo único) + `Placa de golpe ciclónica` (+15 % daño).
+  - **Martillo:** `Rompetierras poderoso` + `Cargador antiguo` (+300 % bono de munición cargada con éter).
+  - **Hacha:** `Embate siniestro` + `Cilindro sobrecargado` (4.ª acumulación de Determinación = +75 % daño bruto).
+  - **Cuchillas:** `Danza del segador` + `Hojas de huracán`.
 
 ## 3. Estado específico de la versión 1.12.0 de Juan
 

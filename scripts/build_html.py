@@ -453,9 +453,10 @@ function renderTier() {{
     const pct = (top.eval.total_dps / maxDps * 100);
     const tl = tierFromPct(pct);
     const discNote = (ver === '1.12.0' && top.omni_id === 2) ? `<span class="badge warn">Aún no tienes Disciplina (ver alt. abajo)</span>` : '';
+    const gcBadge = top.eval.glass_cannon ? `<span class="badge bad">🔥 Glass Cannon (Fuego / Shrowd &lt;20% vida)</span>` : '';
     const woundBadge = winfo.can_wound
-      ? `<span class="badge ok">Causa Herida nativa (Crueldad/Implacable válidas)</span>`
-      : `<span class="badge">Sin Herida nativa (0% Crueldad)</span>`;
+      ? `<span class="badge ok">Causa Herida nativa</span>`
+      : `<span class="badge">Sin Herida nativa</span>`;
 
     html += `
       <article class="card w-card">
@@ -466,14 +467,14 @@ function renderTier() {{
         </div>
         <div>
           <div class="w-head">
-            <h3>${{esc(winfo.es)}} ${{woundBadge}} ${{discNote}}</h3>
+            <h3>${{esc(winfo.es)}} ${{woundBadge}} ${{gcBadge}} ${{discNote}}</h3>
             <span class="badge acc">${{esc(top.omni_es)}} · ${{esc(top.lantern_es)}}</span>
           </div>
           <div class="dmg-type">Tipo de daño: <b>${{esc(winfo.dmg_type)}}</b></div>
           ${{renderPerks(top.perks)}}
           ${{renderStats(top.eval)}}
           <div class="gear-row">
-            <b>Arma:</b> ${{esc(top.gear.weapon_es)}} + <b>${{esc(top.gear.bond_es)}}</b> ·
+            <b>Arma:</b> ${{esc(top.gear.weapon_es)}} + <b>${{esc(top.gear.bond_es)}}</b>${{top.gear.bond_ue ? ` <span class="badge">${{esc(top.gear.bond_ue)}}</span>` : ''}}<br>
             <b>Especial/Mod:</b> ${{top.gear.parts_es.map(esc).join(' + ')}}<br>
             <b>Armadura:</b> ${{top.gear.armour.map(esc).join(' · ')}}
           </div>
@@ -659,6 +660,23 @@ function renderAudit() {{
             <td>Todos los Behemoths de Reforged (Sahvyt, Frostwülf, Alyra, Fenroar) ya existían antes de 1.12.0, pero <b>Espada Plateada</b> (Frostfall 1.12.x) y <b>Garras Doradas</b> (1.13.x) son posteriores.</td>
             <td>Excluidas Espada Plateada y Garras Doradas en 1.12.0, y aplicadas las cifras exactas de tu juego: <b>Tempestad +5%/4 s</b> y <b>Bastión 175%/30 s</b>.</td>
           </tr>
+          <tr>
+            <td><b>Efectos únicos de armas (vínculos) y sinergia Fuego + Shrowd</b></td>
+            <td><b>Shrowd</b> da <b>+50 % daño por debajo del 20 % de vida</b> (con <b>Fuego +6</b> bajas a 1 HP sin morir ni romper Depredador, logrando ~88 % de uptime + +20 % AS + +30 % MS para Impulso). Además, <b>Rezakiri</b> (12 % golpe doble = ×1,12 multiplicativo) y <b>Riftstalker</b> (orbes +22–31 %) superan a Sahvyt en la mayoría de armas. Nota: Fuego NO combina con Revenant (a 1 HP no puedes drenar 500 HP para invocar zarcillos).</td>
+            <td>Todos los vínculos clave (Shrowd, Rezakiri, Riftstalker, Hellion, Sahvyt, Frostwülf, Skarn) se evalúan con su efecto real de <code>weapons.json</code>. En 1.14.6 se muestran tanto el techo con <b>Fuego + Shrowd</b> como las alternativas estándar sin Fuego; en 1.12.0 (sin Fuego) lideran <b>Rezakiri</b> y <b>Riftstalker</b>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <h3 style="margin-top:0">Efectos Únicos de Armas (Vínculos verificados en weapons.json)</h3>
+      <table>
+        <thead><tr><th>Vínculo</th><th>Efecto único real y sinergia</th></tr></thead>
+        <tbody>
+          ${{Object.entries(DATA.bond_ues || {{}}).map(([k, desc]) => `
+            <tr><td><b>${{esc(k.toUpperCase())}}</b></td><td style="font-size:13px;color:var(--mut)">${{esc(desc)}}</td></tr>
+          `).join('')}}
         </tbody>
       </table>
     </div>
