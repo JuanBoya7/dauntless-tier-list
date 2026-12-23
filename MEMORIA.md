@@ -84,8 +84,9 @@ Se reemplazó la generación por plantillas manuales en `scripts/optimizer.py` p
 
 ## 5. Verificación y publicación
 
-- **266 builds generadas y verificadas** con `scripts/verify_builds.py` (`Errors: 0`), cubriendo:
-  - Las 7 armas (sin/con tónicos) en 1.14.6 y 1.12.0, evaluando todos los especiales/mods viables de `parts.json` (`Manantial salvaje`, `Hojas dentadas`/`Hojas de huracán`, `Cargador extendido`/`Cargador antiguo`, `Cantimplora de leñador`, `Filo afilado`, `Cargador afortunado`/`Cargador táctico`).
+- **344 builds generadas y verificadas** con `scripts/verify_builds.py` (`Errors: 0`), cubriendo:
+  - Las 7 armas (sin/con tónicos) en 1.14.6 y 1.12.0 con **hasta 6 variantes top organizadas por estilo** en cada tarjeta (`#1` techo + Combos y Críticos + Segura sin Depredador + distintas Omnicélulas y vínculos) y **guía desplegable de combate, estilo y rotación** adaptada a cada build.
+  - Nueva pestaña **Guías (EXP y Cofres)** en `index.html`: ruta exacta de EXP 1→20 (regla +5 niveles / 225 XP, Escaladas 1–13 y 10–50, semáforo de Behemoths rápidos vs. lentos) y **mapa táctico interactivo SVG** de los 10 cofres de *Puesto Boreal* (`6,13 cofres/min`) + build legal de velocidad (+119,75 % MS + doble salto Fenroar).
   - Las 6 omnicélulas, incluyendo soporte de **2 ventajas innatas** para **La Espada de plata** (`Guardián +3` + `Galvanizada +3` = 39 pts, `+50 % escudos` en Bastión 1.14.6).
   - Todas las **23 familias de vínculos de armas** (incluidas subespecies como Drask Truenoprofundo) clasificadas en Tier S–D.
   - Pestaña **Por Elemento del Behemoth** (ventaja elemental `+80 Poder ≈ +12 % daño real` para los 6 elementos) y toggles en vivo de **Reforja 10** y **Equipo 4J**.

@@ -634,11 +634,12 @@ SYNERGY_SEEDS_112 = [
     {'Zeal': 6, 'Fleet Footed': 6}, {'Omnisurge': 6, 'Fleet Footed': 6}, {'Tough': 6, 'Tenacious': 6},
 ]
 
-def get_active_pool(wtype, omni_id, lantern_id, bond_tag, version, tonics, safe_mode, allow_gc=True):
+def get_active_pool(wtype, omni_id, lantern_id, bond_tag, version, tonics, safe_mode, allow_gc=True, ban_perks=None):
     wp = WEAPON_PROFILES[wtype]
     pool = []
     has_shields = (omni_id == 1 or lantern_id == 7 or bond_tag in ('frostwulf', 'skarn', 'alyra', 'silver_sword'))
     for pname in ALL_DPS_PERKS:
+        if ban_perks and pname in ban_perks: continue
         if version == '1.12.0' and pname not in AV_112: continue
         if not wp['can_wound'] and pname in ('Savagery', 'Relentless'): continue
         if not tonics and pname == 'Catalyst': continue
@@ -657,7 +658,7 @@ def get_active_pool(wtype, omni_id, lantern_id, bond_tag, version, tonics, safe_
 def cell_only_units(pdict):
     return sum(v // 3 for k, v in pdict.items() if k in CELL_ONLY_PERKS)
 
-def optimize_for_bond_and_omni(wtype, omni_id, bond_tuple, version, tonics, safe_mode, allow_gc=True):
+def optimize_for_bond_and_omni(wtype, omni_id, bond_tuple, version, tonics, safe_mode, allow_gc=True, ban_perks=None, beam_w=14):
     leg, bond, btag = bond_tuple
     if (not allow_gc or safe_mode) and btag == 'shrowd': return None
     req = {}
@@ -667,6 +668,7 @@ def optimize_for_bond_and_omni(wtype, omni_id, bond_tuple, version, tonics, safe
         req[en] = bcnt * 3
     if version == '1.12.0' and any(k not in AV_112 for k in req): return None
     if not WEAPON_PROFILES[wtype]['can_wound'] and any(k in ('Savagery', 'Relentless') for k in req): return None
+    if ban_perks and any(k in ban_perks for k in req): return None
 
     all_parts = [po for po in WEAPON_PART_OPTS[wtype] if (po['tonic_bonus'] == 0 or tonics)]
     all_lanterns = [6, 7, 8, 1, 4, 2] + ([3] if (safe_mode and omni_id != 5) else [])
@@ -691,7 +693,7 @@ def optimize_for_bond_and_omni(wtype, omni_id, bond_tuple, version, tonics, safe
     seeds = SYNERGY_SEEDS_114 if version == '1.14.6' else SYNERGY_SEEDS_112
 
     for lid in beam_lanterns:
-        pool = get_active_pool(wtype, omni_id, lid, btag, version, tonics, safe_mode, allow_gc)
+        pool = get_active_pool(wtype, omni_id, lid, btag, version, tonics, safe_mode, allow_gc, ban_perks)
         pool_set = set(pool) | set(req.keys())
         full_pool = sorted(pool_set)
         for po in beam_parts:
@@ -711,7 +713,7 @@ def optimize_for_bond_and_omni(wtype, omni_id, bond_tuple, version, tonics, safe
                 k = tuple(sorted((p, v) for p, v in st.items() if v > 0))
                 by_units[u][k] = evaluate_build(wtype, st, omni_id, lid, version, tonics, btag, po, fast_only=True)
 
-            BEAM_W = 16
+            BEAM_W = beam_w
             for u in range(1, 12):
                 if not by_units[u]: continue
                 top_u = sorted(by_units[u].items(), key=lambda x: x[1], reverse=True)[:BEAM_W]
@@ -739,13 +741,35 @@ def optimize_for_bond_and_omni(wtype, omni_id, bond_tuple, version, tonics, safe
 
             final_cands = sorted(by_units[12].items(), key=lambda x: x[1], reverse=True)
             start = None
-            for st_tup, _ in final_cands[:60]:
+            for st_tup, _ in final_cands[:150]:
                 st = dict(st_tup)
                 g = solve_legal_build_for_bond(wtype, st, omni_id, lid, bond_tuple, version, po)
                 if g:
                     dps = evaluate_build(wtype, g['final_perks'], omni_id, lid, version, tonics, btag, po, fast_only=True)
                     start = (dps, st, g, lid, po)
                     break
+            if not start:
+                # Fallback armor-rich legal seed so non-DPS elemental bonds always converge
+                fb_cores = [
+                    {'Cunning': 6, 'Predator': 6, 'Pulse': 6, 'Overpower': 6, 'Molten': 6, 'Adrenaline': 3},
+                    {'Cunning': 6, 'Predator': 6, 'Savagery': 6, 'Relentless': 6, 'Pulse': 6, 'Molten': 3},
+                    {'Cunning': 6, 'Overpower': 6, 'Pulse': 6, 'Adrenaline': 6, 'Molten': 6, 'Endurance': 3},
+                ]
+                for fbc in fb_cores:
+                    if not WEAPON_PROFILES[wtype]['can_wound'] and ('Savagery' in fbc or 'Relentless' in fbc): continue
+                    if safe_mode and 'Predator' in fbc: continue
+                    st = dict(req)
+                    for fk, fv in fbc.items():
+                        if fk not in pool_set: continue
+                        if sum(st.values()) >= 36: break
+                        add_v = min(fv, 36 - sum(st.values()), 6 - st.get(fk, 0))
+                        if add_v > 0: st[fk] = st.get(fk, 0) + add_v
+                    if sum(st.values()) == 36:
+                        g = solve_legal_build_for_bond(wtype, st, omni_id, lid, bond_tuple, version, po)
+                        if g:
+                            dps = evaluate_build(wtype, g['final_perks'], omni_id, lid, version, tonics, btag, po, fast_only=True)
+                            start = (dps, st, g, lid, po)
+                            break
             if not start: continue
 
             # Exhaustive Legal 1-opt (-3/+3), 2-opt (-6/+6 & -3,-3/+6), ALL lanterns & ALL specials/mods polish
@@ -762,7 +786,7 @@ def optimize_for_bond_and_omni(wtype, omni_id, bond_tuple, version, tonics, safe
                                 bdps, bg, blid, bpo = tdps, tg, tlid, tpo
                                 improved = True
 
-                p_pool = sorted(set(get_active_pool(wtype, omni_id, blid, btag, version, tonics, safe_mode, allow_gc)) | set(req.keys()))
+                p_pool = sorted(set(get_active_pool(wtype, omni_id, blid, btag, version, tonics, safe_mode, allow_gc, ban_perks)) | set(req.keys()))
                 cand_moves = []
                 removable = [p for p, v in bst.items() if v > req.get(p, 0)]
                 for rem_p in removable:
@@ -806,6 +830,33 @@ def optimize_for_bond_and_omni(wtype, omni_id, bond_tuple, version, tonics, safe
                 best_overall = (bdps, bg, blid, bpo)
     return best_overall
 
+def classify_variant(omni_id, lid, fp, ev):
+    has_pred = fp.get('Predator', 0) > 0
+    has_fire = fp.get('Fire', 0) > 0
+    w_share = ev['weapon_dps'] / max(1.0, ev['total_dps'])
+    o_share = ev['omni_dps'] / max(1.0, ev['total_dps'])
+    if ev['glass_cannon']:
+        return '🔥 Glass Cannon (Fuego + Shrowd)' if has_fire else '🔥 Glass Cannon (Shrowd <20% HP)'
+    if not has_pred and (ev['shields'] >= 250 or omni_id in (1, 3)):
+        if omni_id == 1: return '🛡️ Bastión · Segura (Escudos + Galvanizada)'
+        if omni_id == 3: return '❄️ Glacial · Segura (Robo de vida)'
+        return '🛡️ Segura sin Depredador (Escudos Skarn)'
+    if omni_id == 4:
+        if o_share >= 0.36:
+            return '⚡ Tempestad · Embestida (Vel. mov. / Omniaumento)'
+        if w_share >= 0.68:
+            return '🗡️ Tempestad · Combos y Críticos (Daño de arma)'
+        return '⚡ Tempestad · Híbrida (Arma + Embestida)'
+    if omni_id == 5:
+        return '🌑 Aparición (Revenant) · Zarcillos'
+    if omni_id == 2:
+        return '💥 Disciplina · Críticos y Parrys'
+    if omni_id == 1:
+        return '🛡️ Bastión · Escudos y Galvanizada'
+    if omni_id == 6:
+        return '🤖 Artificiero · Marca de daño'
+    return '❄️ Glacial · Supervivencia'
+
 def format_build(wt, omni_id, lid, gear, ev):
     fp = gear['final_perks']
     perks_es = [[PERK_INFO[PERK_BY_EN[k]]['es'], v, k] for k, v in sorted(fp.items(), key=lambda kv: (-kv[1], kv[0]))]
@@ -815,31 +866,107 @@ def format_build(wt, omni_id, lid, gear, ev):
         'omni_es': OMNICELL_META[omni_id]['es'],
         'lantern_id': lid,
         'lantern_es': LANTERN_META[lid]['es'],
+        'variant_label': classify_variant(omni_id, lid, fp, ev),
         'perks': perks_es,
         'eval': ev,
         'gear': g_out,
     }
 
-def best_for_weapon_omni(wt, oid, ver, tonics, safe_mode=False, force_element=None, allow_gc=True):
+def perk_diff_points(b1, b2):
+    m1 = {en: v for _, v, en in b1['perks']}
+    m2 = {en: v for _, v, en in b2['perks']}
+    keys = set(m1) | set(m2)
+    return sum(abs(m1.get(k, 0) - m2.get(k, 0)) for k in keys)
+
+def best_for_weapon_omni(wt, oid, ver, tonics, safe_mode=False, force_element=None, allow_gc=True, ban_perks=None, return_top_bonds=1, beam_w=14):
     if force_element:
         btuples = get_bonds_by_tag(wt, None, ver, force_element=force_element)
     else:
         open_tags = ['shrowd', 'rezakiri', 'riftstalker', 'sahvyt', 'hellion', 'drask', 'frostwulf', 'silver_sword', 'alyra']
         if oid == 1: open_tags = ['silver_sword', 'frostwulf', 'skarn', 'alyra', 'rezakiri']
         elif ver == '1.12.0' and oid != 5: open_tags = [t for t in open_tags if t != 'shrowd']
+        if ban_perks:
+            open_tags = [t for t in ('rezakiri', 'riftstalker', 'sahvyt', 'shrowd') if t in open_tags]
         btuples = []
         for t in open_tags:
             btuples.extend(get_bonds_by_tag(wt, t, ver))
 
-    best = None
+    found = []
     for bt in btuples:
-        res = optimize_for_bond_and_omni(wt, oid, bt, ver, tonics, safe_mode, allow_gc=allow_gc)
-        if res and (best is None or res[0] > best[0]):
-            best = res
-    if not best: return None
-    _, gear, lid, po = best
-    ev = evaluate_build(wt, gear['final_perks'], oid, lid, ver, tonics, gear['bond_tag'], po, fast_only=False)
-    return format_build(wt, oid, lid, gear, ev)
+        res = optimize_for_bond_and_omni(wt, oid, bt, ver, tonics, safe_mode, allow_gc=allow_gc, ban_perks=ban_perks, beam_w=beam_w)
+        if res:
+            _, gear, lid, po = res
+            ev = evaluate_build(wt, gear['final_perks'], oid, lid, ver, tonics, gear['bond_tag'], po, fast_only=False)
+            found.append(format_build(wt, oid, lid, gear, ev))
+    if not found:
+        return [] if return_top_bonds > 1 else None
+    found.sort(key=lambda b: b['eval']['total_dps'], reverse=True)
+    if return_top_bonds == 1:
+        return found[0]
+    out = []
+    seen_bt = set()
+    for b in found:
+        bt = b['gear']['bond_tag']
+        if bt in seen_bt: continue
+        seen_bt.add(bt)
+        out.append(b)
+        if len(out) >= return_top_bonds: break
+    return out
+
+def pick_top_variants(cands, max_variants=6):
+    cands = [b for b in cands if b is not None]
+    cands.sort(key=lambda b: b['eval']['total_dps'], reverse=True)
+    if not cands: return []
+    top_dps = cands[0]['eval']['total_dps']
+
+    picked = []
+    def is_duplicate(b):
+        for p in picked:
+            if b['gear']['code'] == p['gear']['code']: return True
+            same_omni = (b['omni_id'] == p['omni_id'])
+            same_gc = (b['eval']['glass_cannon'] == p['eval']['glass_cannon'])
+            same_lbl = (b['variant_label'] == p['variant_label'])
+            same_bond = (b['gear']['bond_tag'] == p['gear']['bond_tag'])
+            pdiff = perk_diff_points(b, p)
+            if same_omni and same_gc and same_lbl and pdiff < 12 and same_bond:
+                return True
+            if same_omni and same_gc and pdiff < 6 and b['lantern_id'] == p['lantern_id']:
+                return True
+        return False
+
+    # Pass 1: Guarantee diverse key archetypes first (while respecting DPS order!)
+    picked.append(cands[0])
+    # Ensure best non-GC (standard) build is included
+    if cands[0]['eval']['glass_cannon']:
+        for b in cands:
+            if not b['eval']['glass_cannon'] and not is_duplicate(b):
+                picked.append(b); break
+    # Ensure best Weapon/Combo-focused build (>=68% weapon DPS) if #1 is Tempest-dash heavy
+    if cands[0]['omni_id'] == 4 and (cands[0]['eval']['omni_dps'] / max(1.0, cands[0]['eval']['total_dps'])) >= 0.34:
+        for b in cands:
+            if (b['eval']['weapon_dps'] / max(1.0, b['eval']['total_dps'])) >= 0.68 and not is_duplicate(b):
+                picked.append(b); break
+    # Ensure best Safe / No-Predator build (if within 85% of top DPS)
+    for b in cands:
+        has_pred = any(en == 'Predator' for _, _, en in b['perks'])
+        if not has_pred and not b['eval']['glass_cannon'] and (b['eval']['shields'] >= 250 or b['omni_id'] in (1, 3)):
+            if b['eval']['total_dps'] >= top_dps * 0.72 and not is_duplicate(b):
+                picked.append(b); break
+    # Ensure distinct top omnicells (Tempest, Revenant, Discipline)
+    for target_oid in (4, 5, 2, 1):
+        if len(picked) >= max_variants: break
+        if any(p['omni_id'] == target_oid for p in picked): continue
+        for b in cands:
+            if b['omni_id'] == target_oid and not is_duplicate(b):
+                picked.append(b); break
+    # Fill remaining slots with highest-DPS distinct variants (e.g. different bond/style within 92% of top)
+    for b in cands:
+        if len(picked) >= max_variants: break
+        if b['eval']['total_dps'] >= top_dps * 0.88 and not is_duplicate(b):
+            picked.append(b)
+
+    picked.sort(key=lambda b: b['eval']['total_dps'], reverse=True)
+    return picked
 
 def optimize_all():
     t0 = time.time()
@@ -858,53 +985,9 @@ def optimize_all():
 
     for version in ('1.14.6', '1.12.0'):
         print(f'\n================ OPTIMIZING {version} ================', flush=True)
-        # Cache (wt, oid) for no_tonics to reuse directly in best_by_omni!
         omni_no_tonics = {str(oid): {} for oid in [5, 2, 4, 1, 6, 3]}
 
-        for mode_key, tonics in [('no_tonics', False), ('with_tonics', True)]:
-            results['best_by_weapon'][version][mode_key] = {}
-            for wt in WEAPON_PROFILES:
-                cands = []
-                for oid in [5, 2, 4, 1, 6, 3]:
-                    b_gc = best_for_weapon_omni(wt, oid, version, tonics, safe_mode=False, allow_gc=True)
-                    if b_gc:
-                        cands.append(b_gc)
-                        if not tonics:
-                            omni_no_tonics[str(oid)][wt] = b_gc
-                    if version == '1.14.6' and (not b_gc or b_gc['eval']['glass_cannon']):
-                        b_std = best_for_weapon_omni(wt, oid, version, tonics, safe_mode=False, allow_gc=False)
-                        if b_std: cands.append(b_std)
-
-                cands.sort(key=lambda b: b['eval']['total_dps'], reverse=True)
-                picked = []
-                seen_sig = set()
-                has_non_gc = False
-                for b in cands:
-                    sig = (b['omni_id'], b['eval']['glass_cannon'])
-                    if sig in seen_sig: continue
-                    picked.append(b)
-                    seen_sig.add(sig)
-                    if not b['eval']['glass_cannon']: has_non_gc = True
-                    if len(picked) >= 3 and has_non_gc: break
-                if not has_non_gc:
-                    for b in cands:
-                        if not b['eval']['glass_cannon']:
-                            picked.append(b); break
-                picked.sort(key=lambda b: b['eval']['total_dps'], reverse=True)
-                results['best_by_weapon'][version][mode_key][wt] = picked
-                top = picked[0]
-                gc = ' [FUEGO/SHROWD]' if top['eval']['glass_cannon'] else ''
-                print(f"  [{version} {mode_key:11s}] {wt:16s} -> {top['eval']['total_dps']:6.1f} DPS | {top['omni_es']:19s} | {top['lantern_es']:17s} | {top['gear']['bond_tag']:11s} | {top['gear']['part_id']:19s}{gc}", flush=True)
-
-        # Populate best_by_omni directly from already-optimized no_tonics builds!
-        for oid in [5, 2, 4, 1, 6, 3]:
-            omni_builds = omni_no_tonics[str(oid)]
-            avg_dps = round(sum(b['eval']['total_dps'] for b in omni_builds.values()) / len(omni_builds), 1)
-            results['best_by_omni'][version][str(oid)] = {
-                'omni_id': oid, 'omni_es': OMNICELL_META[oid]['es'], 'avg_dps': avg_dps, 'weapons': omni_builds,
-            }
-
-        # Safe builds (No Predator, No Fire, No Shrowd, requires defensive anchor: Bastion/Iceborne or Skarn/Koshai)
+        # Safe builds first (so we can include them directly as safe variants in no_tonics!)
         print(f"  [{version}] Optimizing safe builds...", flush=True)
         for wt in WEAPON_PROFILES:
             best_safe = None
@@ -914,6 +997,42 @@ def optimize_all():
                     best_safe = b
             results['safe_builds'][version][wt] = best_safe
 
+        for mode_key, tonics in [('no_tonics', False), ('with_tonics', True)]:
+            results['best_by_weapon'][version][mode_key] = {}
+            for wt in WEAPON_PROFILES:
+                cands = []
+                for oid in [5, 2, 4, 1, 6, 3]:
+                    b_list = best_for_weapon_omni(wt, oid, version, tonics, safe_mode=False, allow_gc=True, return_top_bonds=2)
+                    if b_list:
+                        cands.extend(b_list)
+                        if not tonics:
+                            omni_no_tonics[str(oid)][wt] = b_list[0]
+                    if version == '1.14.6' and (not b_list or b_list[0]['eval']['glass_cannon']):
+                        b_std_list = best_for_weapon_omni(wt, oid, version, tonics, safe_mode=False, allow_gc=False, return_top_bonds=2)
+                        cands.extend(b_std_list)
+
+                # Explicit Weapon-Combo Tempest variant (without Invigorated/Omnisurge — preserves classic Pulse+Predator combos!)
+                b_combo = best_for_weapon_omni(wt, 4, version, tonics, safe_mode=False, allow_gc=False, ban_perks={'Invigorated', 'Omnisurge'}, return_top_bonds=2)
+                cands.extend(b_combo)
+
+                # Include the weapon's verified safe build in no_tonics variants so all key options live together!
+                if not tonics and results['safe_builds'][version].get(wt):
+                    cands.append(results['safe_builds'][version][wt])
+
+                picked = pick_top_variants(cands, max_variants=6)
+                results['best_by_weapon'][version][mode_key][wt] = picked
+                top = picked[0]
+                gc = ' [FUEGO/SHROWD]' if top['eval']['glass_cannon'] else ''
+                print(f"  [{version} {mode_key:11s}] {wt:16s} -> {top['eval']['total_dps']:6.1f} DPS ({len(picked)} variantes) | {top['omni_es']:19s} | {top['variant_label']}{gc}", flush=True)
+
+        # Populate best_by_omni directly from already-optimized no_tonics builds!
+        for oid in [5, 2, 4, 1, 6, 3]:
+            omni_builds = omni_no_tonics[str(oid)]
+            avg_dps = round(sum(b['eval']['total_dps'] for b in omni_builds.values()) / len(omni_builds), 1)
+            results['best_by_omni'][version][str(oid)] = {
+                'omni_id': oid, 'omni_es': OMNICELL_META[oid]['es'], 'avg_dps': avg_dps, 'weapons': omni_builds,
+            }
+
         # By Behemoth Element (+80 Power ≈ ×1.12 real damage!)
         print(f"  [{version}] Optimizing by Behemoth element (6 elements × 7 weapons)...", flush=True)
         for beh_el, einfo in ELEMENT_COUNTERS.items():
@@ -922,7 +1041,7 @@ def optimize_all():
             for wt in WEAPON_PROFILES:
                 best_el = None
                 for oid in [2, 5, 4, 1]:
-                    b = best_for_weapon_omni(wt, oid, version, tonics=False, safe_mode=False, force_element=use_el, allow_gc=True)
+                    b = best_for_weapon_omni(wt, oid, version, tonics=False, safe_mode=False, force_element=use_el, allow_gc=True, beam_w=16)
                     if b and (best_el is None or b['eval']['total_dps'] > best_el['eval']['total_dps']):
                         best_el = b
                 best_el['eval']['elem_dps'] = round(best_el['eval']['total_dps'] * 1.12, 1)
