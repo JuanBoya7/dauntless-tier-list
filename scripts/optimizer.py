@@ -1,4 +1,4 @@
-import json, os, itertools, math
+import json, time
 from collections import Counter, defaultdict
 from pathlib import Path
 from sqids import Sqids
@@ -19,11 +19,8 @@ OMNICELLS = json.load(open(f'{BASE}/omnicells.json', encoding='utf-8'))
 
 PERK_BY_EN = {v['name']['en']: int(k) for k, v in PERKS.items()}
 PERK_INFO = {int(k): {'en': v['name']['en'], 'es': v['name'].get('es', v['name']['en']), 'type': v['type']} for k, v in PERKS.items()}
-
-CELL3_BY_PERK = {}
-for k, v in CELLS.items():
-    if v['value'] == 3:
-        CELL3_BY_PERK[v['perk']] = (int(k), v['slot'])
+CELL3_BY_PERK = {v['perk']: (int(k), v['slot']) for k, v in CELLS.items() if v['value'] == 3}
+INSIGHT_PERKS = {v['name']['en'] for v in PERKS.values() if v['type'] == 'insight'}
 
 AV_112 = {
     "Acidic", "Adrenaline", "Aegis", "Aetherborne", "Aetherhunter", "Aetheric Attunement",
@@ -41,54 +38,69 @@ AV_112 = {
 
 EXCLUDED_WEAPONS_112 = {"Silver Sword", "The Silver Sword", "Golden Claws", "The Golden Claws"}
 
-# Dynamic Special + Mod options per weapon (verified from parts.json!)
+# All viable Special + Mod options per weapon (verified directly from parts.json)
 WEAPON_PART_OPTS = {
     'war_pike': [
-        {'id': 'wellspring', 'parts': [5, 8, 0], 'es': ['Manantial salvaje (+30% prob. crít.)', 'Cabeza de lanza de verdugo (+40% daño)'], 'mult': 1.0, 'raw': 0.28, 'cc': 0.165, 'ms': 0.0, 'as': 0.0, 'tonic_bonus': 0.0},
-        {'id': 'leap', 'parts': [7, 8, 0], 'es': ['Salto imprudente (1500 daño)', 'Cabeza de lanza de verdugo (+40% daño)'], 'mult': 1.12, 'raw': 0.28, 'cc': 0.0, 'ms': 0.0, 'as': 0.0, 'tonic_bonus': 0.0},
+        {'id': 'wellspring_exec', 'parts': [5, 8, 0], 'es': ['Manantial salvaje (+30% prob. crít.)', 'Cabeza de lanza de verdugo (+40% daño)'], 'mult': 1.00, 'raw': 0.28, 'cc': 0.165, 'ms': 0.0, 'tms': 0.0, 'as': 0.0, 'tonic_bonus': 0.0, 'stag_bonus': 0.0, 'wound_bonus': 0.0, 'ar_bonus': 0.0, 'full_hp_only': False},
+        {'id': 'wellspring_mun',  'parts': [5, 3, 0], 'es': ['Manantial salvaje (+30% prob. crít.)', 'Amplificador de munición (+25% calidad)'], 'mult': 1.00, 'raw': 0.00, 'cc': 0.215, 'ms': 0.0, 'tms': 0.0, 'as': 0.0, 'tonic_bonus': 0.0, 'stag_bonus': 0.0, 'wound_bonus': 0.0, 'ar_bonus': 0.0, 'full_hp_only': False},
+        {'id': 'leap_exec',       'parts': [7, 8, 0], 'es': ['Salto imprudente (1500 daño)', 'Cabeza de lanza de verdugo (+40% daño)'], 'mult': 1.12, 'raw': 0.28, 'cc': 0.00,  'ms': 0.0, 'tms': 0.0, 'as': 0.0, 'tonic_bonus': 0.0, 'stag_bonus': 0.0, 'wound_bonus': 0.0, 'ar_bonus': 0.0, 'full_hp_only': False},
+        {'id': 'payload_exec',    'parts': [4, 8, 0], 'es': ['Carga conmocionante (1200 + interrupción)', 'Cabeza de lanza de verdugo (+40% daño)'], 'mult': 1.09, 'raw': 0.28, 'cc': 0.00,  'ms': 0.0, 'tms': 0.0, 'as': 0.0, 'tonic_bonus': 0.0, 'stag_bonus': 0.0, 'wound_bonus': 0.0, 'ar_bonus': 0.0, 'full_hp_only': False},
     ],
     'chain_blades': [
-        {'id': 'hurricane', 'parts': [5, 1, 0], 'es': ['Danza del segador', 'Hojas de huracán'], 'mult': 1.20, 'raw': 0.0, 'cc': 0.0, 'ms': 0.0, 'as': 0.0, 'tonic_bonus': 0.0},
+        {'id': 'reaper_hurricane', 'parts': [5, 1, 0], 'es': ['Danza del segador', 'Hojas de huracán'], 'mult': 1.20, 'raw': 0.0, 'cc': 0.0, 'ms': 0.0, 'tms': 0.0, 'as': 0.0, 'tonic_bonus': 0.0, 'stag_bonus': 0.0, 'wound_bonus': 0.0, 'ar_bonus': 0.0, 'full_hp_only': False},
+        {'id': 'reaper_serrated',  'parts': [5, 3, 0], 'es': ['Danza del segador', 'Hojas dentadas (+50% daño herida)'], 'mult': 1.13, 'raw': 0.0, 'cc': 0.0, 'ms': 0.0, 'tms': 0.0, 'as': 0.0, 'tonic_bonus': 0.0, 'stag_bonus': 0.0, 'wound_bonus': 0.12, 'ar_bonus': 0.08, 'full_hp_only': False},
+        {'id': 'reaper_momentum',  'parts': [5, 6, 0], 'es': ['Danza del segador', 'Hojas de ímpetu (especial gratis 4 s)'], 'mult': 1.17, 'raw': 0.0, 'cc': 0.0, 'ms': 0.0, 'tms': 0.0, 'as': 0.0, 'tonic_bonus': 0.0, 'stag_bonus': 0.0, 'wound_bonus': 0.0, 'ar_bonus': 0.0, 'full_hp_only': False},
+        {'id': 'insatiable_hurr',  'parts': [7, 1, 0], 'es': ['Danza insaciable (+20% daño a vida llena)', 'Hojas de huracán'], 'mult': 1.12, 'raw': 0.14, 'cc': 0.0, 'ms': 0.0, 'tms': 0.0, 'as': 0.0, 'tonic_bonus': 0.0, 'stag_bonus': 0.0, 'wound_bonus': 0.0, 'ar_bonus': 0.0, 'full_hp_only': True},
     ],
     'aether_strikers': [
-        {'id': 'cyclonic', 'parts': [1, 2, 0], 'es': ['Rayo adamante (1800 daño)', 'Placa de golpe ciclónica (+15% daño)'], 'mult': 1.18, 'raw': 0.0, 'cc': 0.0, 'ms': 0.0, 'as': 0.0, 'tonic_bonus': 0.0},
-        {'id': 'inertial', 'parts': [1, 5, 0], 'es': ['Rayo adamante (1800 daño)', 'Guardamanos de Inercia (+15% vel. mov.)'], 'mult': 1.08, 'raw': 0.0, 'cc': 0.0, 'ms': 0.135, 'as': 0.0, 'tonic_bonus': 0.0},
+        {'id': 'adamant_cyclonic', 'parts': [1, 2, 0], 'es': ['Rayo adamante (1800 daño)', 'Placa de golpe ciclónica (+15% daño)'], 'mult': 1.18, 'raw': 0.0, 'cc': 0.0, 'ms': 0.0,   'tms': 0.0,   'as': 0.0, 'tonic_bonus': 0.0, 'stag_bonus': 0.0,  'wound_bonus': 0.0, 'ar_bonus': 0.0, 'full_hp_only': False},
+        {'id': 'titans_cyclonic',  'parts': [3, 2, 0], 'es': ['Choque de titanes (rápido + aturdimiento)', 'Placa de golpe ciclónica (+15% daño)'], 'mult': 1.16, 'raw': 0.0, 'cc': 0.0, 'ms': 0.0,   'tms': 0.0,   'as': 0.0, 'tonic_bonus': 0.0, 'stag_bonus': 0.06, 'wound_bonus': 0.0, 'ar_bonus': 0.0, 'full_hp_only': False},
+        {'id': 'adamant_inertial', 'parts': [1, 5, 0], 'es': ['Rayo adamante (1800 daño)', 'Guardamanos de Inercia (+15% vel. mov.)'], 'mult': 1.08, 'raw': 0.0, 'cc': 0.0, 'ms': 0.135, 'tms': 0.135, 'as': 0.0, 'tonic_bonus': 0.0, 'stag_bonus': 0.0,  'wound_bonus': 0.0, 'ar_bonus': 0.0, 'full_hp_only': False},
+        {'id': 'titans_inertial',  'parts': [3, 5, 0], 'es': ['Choque de titanes (rápido + aturdimiento)', 'Guardamanos de Inercia (+15% vel. mov.)'], 'mult': 1.06, 'raw': 0.0, 'cc': 0.0, 'ms': 0.135, 'tms': 0.135, 'as': 0.0, 'tonic_bonus': 0.0, 'stag_bonus': 0.06, 'wound_bonus': 0.0, 'ar_bonus': 0.0, 'full_hp_only': False},
     ],
     'hammer': [
-        {'id': 'antique', 'parts': [5, 6, 0], 'es': ['Rompetierras poderoso', 'Cargador antiguo (+300% bono éter)'], 'mult': 1.0, 'raw': 0.45, 'cc': 0.0, 'ms': 0.0, 'as': 0.0, 'tonic_bonus': 0.0},
+        {'id': 'landbreaker_antique',  'parts': [5, 6, 0], 'es': ['Rompetierras poderoso', 'Cargador antiguo (+300% bono éter)'], 'mult': 1.00, 'raw': 0.45, 'cc': 0.0, 'ms': 0.0, 'tms': 0.0, 'as': 0.0,  'tonic_bonus': 0.0, 'stag_bonus': 0.0,  'wound_bonus': 0.0, 'ar_bonus': 0.0, 'full_hp_only': False},
+        {'id': 'landbreaker_extended', 'parts': [5, 1, 0], 'es': ['Rompetierras poderoso', 'Cargador extendido (6 municiones · Aetherslam)'], 'mult': 1.11, 'raw': 0.28, 'cc': 0.0, 'ms': 0.0, 'tms': 0.0, 'as': 0.0,  'tonic_bonus': 0.0, 'stag_bonus': 0.04, 'wound_bonus': 0.0, 'ar_bonus': 0.0, 'full_hp_only': False},
+        {'id': 'landbreaker_turbine',  'parts': [5, 8, 0], 'es': ['Rompetierras poderoso', 'Gatillo de turbina (+10% AS al cebar)'], 'mult': 0.96, 'raw': 0.28, 'cc': 0.0, 'ms': 0.0, 'tms': 0.0, 'as': 0.14, 'tonic_bonus': 0.0, 'stag_bonus': 0.0,  'wound_bonus': 0.0, 'ar_bonus': 0.0, 'full_hp_only': False},
     ],
     'axe': [
-        {'id': 'overcharged', 'parts': [5, 2, 0], 'es': ['Embate siniestro', 'Cilindro sobrecargado (4× Determinación)'], 'mult': 1.05, 'raw': 0.48, 'cc': 0.0, 'ms': 0.0, 'as': 0.0, 'tonic_bonus': 0.0},
-        {'id': 'railsplitter', 'parts': [5, 6, 0], 'es': ['Embate siniestro', 'Cantimplora de leñador (+50% tónicos)'], 'mult': 1.05, 'raw': 0.34, 'cc': 0.0, 'ms': 0.0, 'as': 0.0, 'tonic_bonus': 0.50},
+        {'id': 'grim_overcharged',  'parts': [5, 2, 0], 'es': ['Embate siniestro', 'Cilindro sobrecargado (4× Determinación)'], 'mult': 1.05, 'raw': 0.48, 'cc': 0.0, 'ms': 0.0, 'tms': 0.0, 'as': 0.0, 'tonic_bonus': 0.0,  'stag_bonus': 0.0, 'wound_bonus': 0.0, 'ar_bonus': 0.0, 'full_hp_only': False},
+        {'id': 'grim_railsplitter', 'parts': [5, 6, 0], 'es': ['Embate siniestro', 'Cantimplora de leñador (+50% tónicos)'], 'mult': 1.05, 'raw': 0.34, 'cc': 0.0, 'ms': 0.0, 'tms': 0.0, 'as': 0.0, 'tonic_bonus': 0.50, 'stag_bonus': 0.0, 'wound_bonus': 0.0, 'ar_bonus': 0.0, 'full_hp_only': False},
+        {'id': 'relentless_over',   'parts': [7, 2, 0], 'es': ['Embate incesante (3 lanzamientos)', 'Cilindro sobrecargado (4× Determinación)'], 'mult': 1.10, 'raw': 0.34, 'cc': 0.0, 'ms': 0.0, 'tms': 0.0, 'as': 0.0, 'tonic_bonus': 0.0,  'stag_bonus': 0.0, 'wound_bonus': 0.0, 'ar_bonus': 0.0, 'full_hp_only': False},
     ],
     'sword': [
-        {'id': 'dynamic', 'parts': [7, 9, 0], 'es': ['Sobrecarga vengadora (+20% AS)', 'Núcleo de hoja dinámico (+30% Valor)'], 'mult': 1.18, 'raw': 0.0, 'cc': 0.0, 'ms': 0.0, 'as': 0.12, 'tonic_bonus': 0.0},
-        {'id': 'keen_edge', 'parts': [7, 10, 0], 'es': ['Sobrecarga vengadora (+20% AS)', 'Filo afilado (+25% vel. mov. 10 s)'], 'mult': 1.10, 'raw': 0.0, 'cc': 0.0, 'ms': 0.21, 'as': 0.12, 'tonic_bonus': 0.0},
+        {'id': 'avenging_dynamic',   'parts': [7, 9,  0], 'es': ['Sobrecarga vengadora (+20% AS)', 'Núcleo de hoja dinámico (+30% Valor)'], 'mult': 1.18, 'raw': 0.0, 'cc': 0.0, 'ms': 0.0,  'tms': 0.0,  'as': 0.12, 'tonic_bonus': 0.0, 'stag_bonus': 0.0, 'wound_bonus': 0.0, 'ar_bonus': 0.0, 'full_hp_only': False},
+        {'id': 'avenging_recursive', 'parts': [7, 13, 0], 'es': ['Sobrecarga vengadora (+20% AS)', 'Empuñadura recursiva (+3 Valor/9 s)'], 'mult': 1.17, 'raw': 0.0, 'cc': 0.0, 'ms': 0.0,  'tms': 0.0,  'as': 0.12, 'tonic_bonus': 0.0, 'stag_bonus': 0.0, 'wound_bonus': 0.0, 'ar_bonus': 0.0, 'full_hp_only': False},
+        {'id': 'avenging_keen',      'parts': [7, 10, 0], 'es': ['Sobrecarga vengadora (+20% AS)', 'Filo afilado (+25% vel. mov. 10 s)'], 'mult': 1.10, 'raw': 0.0, 'cc': 0.0, 'ms': 0.21, 'tms': 0.21, 'as': 0.12, 'tonic_bonus': 0.0, 'stag_bonus': 0.0, 'wound_bonus': 0.0, 'ar_bonus': 0.0, 'full_hp_only': False},
+        {'id': 'avenging_charged',   'parts': [7, 12, 0], 'es': ['Sobrecarga vengadora (+20% AS)', 'Foco de espada cargado (+35% Eco)'], 'mult': 1.15, 'raw': 0.0, 'cc': 0.0, 'ms': 0.0,  'tms': 0.0,  'as': 0.12, 'tonic_bonus': 0.0, 'stag_bonus': 0.0, 'wound_bonus': 0.0, 'ar_bonus': 0.0, 'full_hp_only': False},
     ],
     'ostian_repeaters': [
-        {'id': 'tactician', 'parts': [7, 9, 25], 'es': ['Cámara de tirador (+60% daño)', 'Empuñadura de capitán (+15% AS)', 'Cargador táctico (-4 s CD)'], 'mult': 1.32, 'raw': 0.0, 'cc': 0.0, 'ms': 0.0, 'as': 0.12, 'tonic_bonus': 0.0},
-        {'id': 'lucky', 'parts': [7, 9, 14], 'es': ['Cámara de tirador (+60% daño)', 'Empuñadura de capitán (+15% AS)', 'Cargador afortunado (+11% prob. crít.)'], 'mult': 1.24, 'raw': 0.0, 'cc': 0.11, 'ms': 0.0, 'as': 0.095, 'tonic_bonus': 0.0},
+        {'id': 'marksman_tactician',   'parts': [7,  9, 25], 'es': ['Cámara de tirador (+60% daño)', 'Empuñadura de capitán (+15% AS)', 'Cargador táctico (-4 s CD)'], 'mult': 1.32, 'raw': 0.0, 'cc': 0.00, 'ms': 0.0,  'tms': 0.0,  'as': 0.12,  'tonic_bonus': 0.0, 'stag_bonus': 0.0, 'wound_bonus': 0.0, 'ar_bonus': 0.0, 'full_hp_only': False},
+        {'id': 'marksman_lucky',       'parts': [7,  9, 14], 'es': ['Cámara de tirador (+60% daño)', 'Empuñadura de capitán (+15% AS)', 'Cargador afortunado (+11% prob. crít.)'], 'mult': 1.24, 'raw': 0.0, 'cc': 0.11, 'ms': 0.0,  'tms': 0.0,  'as': 0.095, 'tonic_bonus': 0.0, 'stag_bonus': 0.0, 'wound_bonus': 0.0, 'ar_bonus': 0.0, 'full_hp_only': False},
+        {'id': 'marksman_precision',   'parts': [7,  9, 15], 'es': ['Cámara de tirador (+60% daño)', 'Empuñadura de capitán (+15% AS)', 'Miras de precisión (+40 daño base)'], 'mult': 1.30, 'raw': 0.0, 'cc': 0.00, 'ms': 0.0,  'tms': 0.0,  'as': 0.095, 'tonic_bonus': 0.0, 'stag_bonus': 0.0, 'wound_bonus': 0.0, 'ar_bonus': 0.0, 'full_hp_only': False},
+        {'id': 'marksman_lightweight', 'parts': [7,  9, 13], 'es': ['Cámara de tirador (+60% daño)', 'Empuñadura de capitán (+15% AS)', 'Armazón ligero (+20% vel. mov. ≤6 balas)'], 'mult': 1.21, 'raw': 0.0, 'cc': 0.00, 'ms': 0.12, 'tms': 0.12, 'as': 0.095, 'tonic_bonus': 0.0, 'stag_bonus': 0.0, 'wound_bonus': 0.0, 'ar_bonus': 0.0, 'full_hp_only': False},
+        {'id': 'fullbore_tactician',   'parts': [24, 9, 25], 'es': ['Cámara de perforación (perforante)', 'Empuñadura de capitán (+15% AS)', 'Cargador táctico (-4 s CD)'], 'mult': 1.26, 'raw': 0.0, 'cc': 0.00, 'ms': 0.0,  'tms': 0.0,  'as': 0.12,  'tonic_bonus': 0.0, 'stag_bonus': 0.0, 'wound_bonus': 0.0, 'ar_bonus': 0.0, 'full_hp_only': False},
     ]
 }
 
 WEAPON_PROFILES = {
-    'war_pike': {'es': 'Pica de Guerra', 'short': 'Pica', 'dmg_type': 'Perforación (Herida 1.33×) + Corte (1.50×)', 'can_wound': True, 'base_dps': 520, 'hit_rate': 'fast', 'berserker_up': 0.95, 'stagger_up': 0.35, 'adren_stam': 70, 'recycle_up': 0.72, 'wound_up': 0.55, 'aether_rush_up': 0.80, 'pulse_nuke_bonus': 1.02, 'energized_val': 0.04},
-    'chain_blades': {'es': 'Cuchillas', 'short': 'Cuchillas', 'dmg_type': 'Corte (1.50×) + Perforación en pesados (Herida 1.33×)', 'can_wound': True, 'base_dps': 510, 'hit_rate': 'fast', 'berserker_up': 0.96, 'stagger_up': 0.30, 'adren_stam': 75, 'recycle_up': 0.45, 'wound_up': 0.45, 'aether_rush_up': 0.70, 'pulse_nuke_bonus': 1.04, 'energized_val': 0.03},
-    'aether_strikers': {'es': 'Golpeadores de Éter', 'short': 'A-Strikers', 'dmg_type': 'Aplastamiento (Aturdimiento 1.33×) · Sin Herida', 'can_wound': False, 'base_dps': 545, 'hit_rate': 'fast', 'berserker_up': 0.96, 'stagger_up': 0.48, 'adren_stam': 55, 'recycle_up': 0.74, 'wound_up': 0.0, 'aether_rush_up': 0.0, 'pulse_nuke_bonus': 1.08, 'energized_val': 0.02},
-    'hammer': {'es': 'Martillo', 'short': 'Martillo', 'dmg_type': 'Aplastamiento (Aturdimiento 1.33×) · Sin Herida', 'can_wound': False, 'base_dps': 535, 'hit_rate': 'slow', 'berserker_up': 0.75, 'stagger_up': 0.52, 'adren_stam': 55, 'recycle_up': 0.38, 'wound_up': 0.0, 'aether_rush_up': 0.0, 'pulse_nuke_bonus': 1.06, 'energized_val': 0.0},
-    'axe': {'es': 'Hacha', 'short': 'Hacha', 'dmg_type': 'Corte (1.50× partes) · Sin Herida', 'can_wound': False, 'base_dps': 515, 'hit_rate': 'slow', 'berserker_up': 0.58, 'stagger_up': 0.42, 'adren_stam': 82, 'recycle_up': 0.42, 'wound_up': 0.0, 'aether_rush_up': 0.0, 'pulse_nuke_bonus': 1.11, 'energized_val': 0.05},
-    'sword': {'es': 'Espada', 'short': 'Espada', 'dmg_type': 'Corte (1.50× partes) · Sin Herida', 'can_wound': False, 'base_dps': 525, 'hit_rate': 'fast', 'berserker_up': 0.92, 'stagger_up': 0.36, 'adren_stam': 72, 'recycle_up': 0.68, 'wound_up': 0.0, 'aether_rush_up': 0.0, 'pulse_nuke_bonus': 1.03, 'energized_val': 0.09},
-    'ostian_repeaters': {'es': 'Repetidoras Ostianas', 'short': 'Repetidoras', 'dmg_type': 'Disparo (Precisión pura · 0 Herida · 0 Aturdimiento)', 'can_wound': False, 'base_dps': 530, 'hit_rate': 'fast', 'berserker_up': 0.98, 'stagger_up': 0.18, 'adren_stam': 10, 'recycle_up': 0.92, 'wound_up': 0.0, 'aether_rush_up': 0.0, 'pulse_nuke_bonus': 1.01, 'energized_val': 0.0},
+    'war_pike': {'es': 'Pica de Guerra', 'short': 'Pica', 'dmg_type': 'Perforación (Herida 1.33×) + Corte (1.50×)', 'can_wound': True, 'base_dps': 520, 'hit_rate': 'fast', 'hellion_dps': 55.0, 'drask_head': False, 'berserker_up': 0.95, 'stagger_up': 0.35, 'adren_stam': 70, 'recycle_up': 0.72, 'wound_up': 0.55, 'aether_rush_up': 0.80, 'pulse_nuke_bonus': 1.02, 'energized_val': 0.04},
+    'chain_blades': {'es': 'Cuchillas', 'short': 'Cuchillas', 'dmg_type': 'Corte (1.50×) + Perforación en pesados (Herida 1.33×)', 'can_wound': True, 'base_dps': 510, 'hit_rate': 'fast', 'hellion_dps': 62.0, 'drask_head': False, 'berserker_up': 0.96, 'stagger_up': 0.30, 'adren_stam': 75, 'recycle_up': 0.45, 'wound_up': 0.45, 'aether_rush_up': 0.70, 'pulse_nuke_bonus': 1.04, 'energized_val': 0.03},
+    'aether_strikers': {'es': 'Golpeadores de Éter', 'short': 'A-Strikers', 'dmg_type': 'Aplastamiento (Aturdimiento 1.33×) · Sin Herida', 'can_wound': False, 'base_dps': 545, 'hit_rate': 'fast', 'hellion_dps': 72.0, 'drask_head': True, 'berserker_up': 0.96, 'stagger_up': 0.48, 'adren_stam': 55, 'recycle_up': 0.74, 'wound_up': 0.0, 'aether_rush_up': 0.0, 'pulse_nuke_bonus': 1.08, 'energized_val': 0.02},
+    'hammer': {'es': 'Martillo', 'short': 'Martillo', 'dmg_type': 'Aplastamiento (Aturdimiento 1.33×) · Sin Herida', 'can_wound': False, 'base_dps': 535, 'hit_rate': 'slow', 'hellion_dps': 55.0, 'drask_head': True, 'berserker_up': 0.75, 'stagger_up': 0.52, 'adren_stam': 55, 'recycle_up': 0.38, 'wound_up': 0.0, 'aether_rush_up': 0.0, 'pulse_nuke_bonus': 1.06, 'energized_val': 0.0},
+    'axe': {'es': 'Hacha', 'short': 'Hacha', 'dmg_type': 'Corte (1.50× partes) · Sin Herida', 'can_wound': False, 'base_dps': 515, 'hit_rate': 'slow', 'hellion_dps': 50.0, 'drask_head': True, 'berserker_up': 0.58, 'stagger_up': 0.42, 'adren_stam': 82, 'recycle_up': 0.42, 'wound_up': 0.0, 'aether_rush_up': 0.0, 'pulse_nuke_bonus': 1.11, 'energized_val': 0.05},
+    'sword': {'es': 'Espada', 'short': 'Espada', 'dmg_type': 'Corte (1.50× partes) · Sin Herida', 'can_wound': False, 'base_dps': 525, 'hit_rate': 'fast', 'hellion_dps': 68.0, 'drask_head': False, 'berserker_up': 0.92, 'stagger_up': 0.36, 'adren_stam': 72, 'recycle_up': 0.68, 'wound_up': 0.0, 'aether_rush_up': 0.0, 'pulse_nuke_bonus': 1.03, 'energized_val': 0.09},
+    'ostian_repeaters': {'es': 'Repetidoras Ostianas', 'short': 'Repetidoras', 'dmg_type': 'Disparo (Precisión pura · 0 Herida · 0 Aturdimiento)', 'can_wound': False, 'base_dps': 530, 'hit_rate': 'fast', 'hellion_dps': 75.0, 'drask_head': True, 'berserker_up': 0.98, 'stagger_up': 0.18, 'adren_stam': 10, 'recycle_up': 0.92, 'wound_up': 0.0, 'aether_rush_up': 0.0, 'pulse_nuke_bonus': 1.01, 'energized_val': 0.0},
 }
 
 LANTERN_META = {
-    6: {'en': "Shrike's Zeal", 'es': 'Fervor de Shrike', 'as': 0.15, 'ms': 0.15, 'dur': 10, 'dmg': 0, 'shield': 0, 'role': 'Velocidad de ataque y movimiento (+15% AS / +15% MS)'},
-    7: {'en': "Skarn's Defiance", 'es': 'Rebeldía de Skarn', 'as': 0.0, 'ms': 0.0, 'dur': 10, 'dmg': 2500, 'shield': 300, 'max_shield': 600, 'role': 'Escudos (300–600) + 2500 daño Terra · ideal Bastión/Revenant'},
-    1: {'en': "Drask's Eye", 'es': 'Ojo de Drask', 'as': 0.0, 'ms': 0.0, 'dur': 1, 'dmg': 2400, 'shield': 0, 'role': 'Rayo instantáneo multi-impacto (~2400 daño eléctrico + proc)'},
-    4: {'en': "Pangar's Shine", 'es': 'Brillo de Pangar', 'as': 0.0, 'ms': 0.0, 'dur': 10, 'dmg': 2500, 'shield': 0, 'role': 'Área gélida (2500 daño + ralentización)'},
-    2: {'en': "Embermane's Rapture", 'es': 'Bravura de Embermane', 'as': 0.0, 'ms': 0.0, 'dur': 4, 'dmg': 2275, 'shield': 0, 'role': 'Bola de fuego (3250 tras 4 s; ~70% acierto real si el behemoth se mueve)'},
-    3: {'en': "Koshai's Bloom", 'es': 'Florecimiento de Koshai', 'as': 0.0, 'ms': 0.0, 'dur': 10, 'dmg': 2250, 'shield': 0, 'role': 'Desplazamiento + 15% robo de vida (bloqueado durante Revenant)'},
-    8: {'en': "Broadsides Lantern", 'es': 'Farol de andanada', 'as': 0.0, 'ms': 0.0, 'dur': 1, 'dmg': 2750, 'shield': 0, 'role': 'Bomba (2750 daño tras 1 s) + Interrupción'},
+    6: {'en': "Shrike's Zeal", 'es': 'Fervor de Shrike', 'as': 0.15, 'ms': 0.15, 'dur': 10, 'dmg': 0, 'shield': 0, 'stag_bonus': 0.0, 'role': 'Aura +15% AS y +15% MS por 10 s (escala con Fervor hasta +24,7%; clave en Impulso y Tempestad)'},
+    7: {'en': "Skarn's Defiance", 'es': 'Rebeldía de Skarn', 'as': 0.0, 'ms': 0.0, 'dur': 10, 'dmg': 2200, 'shield': 300, 'max_shield': 600, 'stag_bonus': 0.0, 'role': 'Escudos (30/s, máx. 600) + 2500 daño Terra (~88% acierto) · clave en Bastión/Galvanizada/seguras'},
+    8: {'en': "Broadsides Lantern", 'es': 'Farol de andanada', 'as': 0.0, 'ms': 0.0, 'dur': 1, 'dmg': 2530, 'shield': 0, 'stag_bonus': 0.02, 'role': 'Bomba (2750 daño tras 1 s, ~92% acierto) + Interrupción · mayor daño directo de farol'},
+    1: {'en': "Drask's Eye", 'es': 'Ojo de Drask', 'as': 0.0, 'ms': 0.0, 'dur': 1, 'dmg': 2400, 'shield': 0, 'stag_bonus': 0.0, 'role': 'Rayo instantáneo multi-impacto (~2400 daño eléctrico + proc eléctrico)'},
+    4: {'en': "Pangar's Shine", 'es': 'Brillo de Pangar', 'as': 0.0, 'ms': 0.0, 'dur': 10, 'dmg': 2125, 'shield': 0, 'stag_bonus': 0.04, 'role': 'Pilar gélido (2500 daño ~85% acierto + ralentización gélida)'},
+    2: {'en': "Embermane's Rapture", 'es': 'Bravura de Embermane', 'as': 0.0, 'ms': 0.0, 'dur': 4, 'dmg': 2275, 'shield': 0, 'stag_bonus': 0.0, 'role': 'Bola de fuego (3250 daño tras 4 s; ~70% acierto real si el Behemoth se mueve)'},
+    3: {'en': "Koshai's Bloom", 'es': 'Florecimiento de Koshai', 'as': 0.0, 'ms': 0.0, 'dur': 10, 'dmg': 2150, 'shield': 0, 'stag_bonus': 0.0, 'role': 'Desplazamiento + 2250 daño Terra + 15% robo de vida 10 s (bloqueado en Revenant)'},
 }
 
 OMNICELL_META = {
@@ -100,7 +112,6 @@ OMNICELL_META = {
     3: {'en': 'Iceborne', 'es': 'Glacial (Iceborne)'},
 }
 
-# Element counter map: Behemoth element -> Weapon element that gets +80 Power (~+12% real damage!)
 ELEMENT_COUNTERS = {
     'blaze': {'es': 'Behemoth Ígneo', 'use_el': 'frost', 'use_es': 'Arma Gélida (Urska)'},
     'frost': {'es': 'Behemoth Gélido', 'use_el': 'blaze', 'use_es': 'Arma Ígnea (Torgadoro)'},
@@ -113,12 +124,12 @@ ELEMENT_COUNTERS = {
 BOND_UE_DESC = {
     'shrowd': {'tier': 'S', 'el': 'Umbrío', 'perk': 'Astucia +3', 'ue': '+50 % daño por debajo del 20 % de vida', 'verdict': 'Techo #1 en 1.14.6 con Fuego +6 (~88 % uptime). Baja a Tier B en 1.12.0 sin Fuego.'},
     'rezakiri': {'tier': 'S', 'el': 'Radiante', 'perk': 'Astucia +3', 'ue': '12 % probabilidad de golpe doble (×1,12 multiplicativo real)', 'verdict': 'Top #1–#2 universal en 1.12.0 y 1.14.6 (escala con todo tu daño bruto y crítico).'},
-    'riftstalker': {'tier': 'S', 'el': 'Umbrío', 'perk': 'Frenesí asesino +3', 'ue': 'Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)', 'verdict': 'Top #1–#2 en armas rápidas; además ahorra ranura de Frenesí asesino +3.'},
+    'riftstalker': {'tier': 'S', 'el': 'Umbrío', 'perk': 'Frenesí asesino +3', 'ue': 'Orbes de sombra (+2,25 % daño c/u; se duplica con ≥5 orbes → +22–31 %)', 'verdict': 'Top #1–#2 en armas rápidas; ahorra ranura de Frenesí asesino +3.'},
     'silver_sword': {'tier': 'S', 'el': 'Gélido (Evento 1.12.x)', 'perk': 'Guardián +3 y Galvanizada +3', 'ue': '+50 % Escudos, +30 % Curación, +300 Vida máx. + Duendes gélidos (+60 daño)', 'verdict': 'Solo Espada (1.14.6). BIS absoluto para Espada con Bastión + Galvanizada (39 pts totales).'},
     'frostwulf': {'tier': 'S', 'el': 'Gélido', 'perk': 'Galvanizada +3', 'ue': 'Géiser tras farol (70 daño) + 125 escudos acumulables (máx. 600)', 'verdict': 'Tier S en Bastión + Galvanizada (todas las armas); Tier B en otras omnicélulas.'},
-    'sahvyt': {'tier': 'A', 'el': 'Eléctrico', 'perk': 'Pulso +3', 'ue': 'Proyectil bumerán de 325 daño eléctrico multi-impacto (esquivar reduce CD)', 'verdict': 'Muy sólido con Pulso +3; mejor vínculo Eléctrico contra Behemoths Terra.'},
-    'hellion': {'tier': 'A', 'el': 'Ígneo', 'perk': 'Dominación +3', 'ue': 'Cada 5.º–15.º golpe inflige +225 daño plano + gran daño ígneo', 'verdict': 'Mejor vínculo Ígneo contra Behemoths Gélidos en armas rápidas.'},
-    'drask': {'tier': 'A', 'el': 'Eléctrico', 'perk': 'Afinación / Evasión aethérica +3', 'ue': '+30 % daño a Cabezas (Hacha/Martillo) o Colas (Espada/Cuchillas)', 'verdict': 'Tier A en Hacha/Martillo golpeando cabeza (>65 %); Tier C en otras armas.'},
+    'sahvyt': {'tier': 'A', 'el': 'Eléctrico', 'perk': 'Pulso +3', 'ue': 'Proyectil bumerán de 325 daño eléctrico multi-impacto (esquivar reduce CD)', 'verdict': 'Muy sólido con Pulso +3; top Eléctrico contra Behemoths Terra.'},
+    'hellion': {'tier': 'A', 'el': 'Ígneo', 'perk': 'Dominación +3', 'ue': 'Cada 5.º–15.º golpe inflige +225 daño plano + gran daño ígneo', 'verdict': 'Mejor vínculo Ígneo contra Behemoths Gélidos en todas las armas.'},
+    'drask': {'tier': 'A', 'el': 'Eléctrico', 'perk': 'Afinación / Evasión aethérica +3', 'ue': '+30 % daño a Cabezas (Hacha, Martillo, Golpeadores, Repetidoras) o Colas (Espada, Cuchillas, Pica)', 'verdict': 'Tier A en armas de Cabeza (>65 % uptime; incluye versión Thunderdeep con Evasión aethérica +3).'},
     'alyra': {'tier': 'A', 'el': 'Radiante', 'perk': 'Afinación aethérica +3', 'ue': 'Al usar farol: Glifo rojo (1500 daño radiante) o azul (150 escudos, máx. 600)', 'verdict': 'Versátil (daño o escudos), cede ante Rezakiri (×1,12) y Frostwülf.'},
     'pangar': {'tier': 'B', 'el': 'Gélido', 'perk': 'Noqueador / Golpes pesados +3', 'ue': 'Marca gélida cada 90 s: 2500 daño (3750 al detonarla)', 'verdict': 'Buen burst en peleas cortas; bajo DPS sostenido.'},
     'phaelanx': {'tier': 'B', 'el': 'Ígneo', 'perk': 'Evasión aethérica +3', 'ue': 'Carga hasta 4 misiles (175→700 c/u) al golpear y los dispara al esquivar (45 s CD)', 'verdict': 'Burst decente (~1750/45 s), superado por Hellion en Ígneo.'},
@@ -175,234 +186,9 @@ for wid, w in WEAPONS.items():
     elif 'platform of stone' in ul: BOND_TAG_BY_ID[int(wid)] = 'fenroar'
     else: BOND_TAG_BY_ID[int(wid)] = w.get('element') or 'other'
 
-def evaluate_build(wtype, perks_dict, omni_id, lantern_id, version='1.14.6', tonics=False, bond_tag='sahvyt', part_opt=None):
-    wp = WEAPON_PROFILES[wtype]
-    if part_opt is None:
-        part_opt = WEAPON_PART_OPTS[wtype][0]
-    p = lambda name: perks_dict.get(name, 0)
-
-    # 1. Shields (including Conservation & Silver Sword +50%!)
-    shields = 0
-    shield_mult = 1.0 + (0.15 if omni_id == 1 else 0.0) + (0.50 if bond_tag == 'silver_sword' else 0.0)
-    if omni_id == 1: shields += 500 * shield_mult
-    if lantern_id == 7: shields += 450 * shield_mult
-    if bond_tag in ('frostwulf', 'skarn', 'alyra'): shields += 350 * shield_mult
-    if p('Conservation') >= 3:
-        # Losing bonus MS grants 40/100 shields per 5% MS lost every 2s -> strong sustained shield gen with MS sources!
-        shields += (280 if p('Conservation') == 3 else 520) * shield_mult
-
-    # 2. Lantern uptime
-    lantern_cd = 18.0
-    tonic_eff = 1.0 + (0.60 if p('Catalyst') >= 6 else (0.30 if p('Catalyst') >= 3 else 0.0)) + (part_opt['tonic_bonus'] if tonics else 0.0)
-    if tonics:
-        aether_mult = 1.0 + 1.0 * tonic_eff
-        lantern_cd = lantern_cd / (0.65 + 0.35 * aether_mult)
-    if p('Aetheric Attunement') == 3: lantern_cd /= 1.15
-    elif p('Aetheric Attunement') >= 6: lantern_cd /= 1.35
-    if p('Omnisurge') >= 6: lantern_cd *= 0.72
-    lantern_up = min(1.0, LANTERN_META[lantern_id]['dur'] / lantern_cd) if LANTERN_META[lantern_id]['dur'] > 1 else 1.0
-    zeal_mult = 1.65 if p('Zeal') >= 6 else (1.35 if p('Zeal') >= 3 else 1.0)
-
-    # 3. Wound & Aether Rush
-    can_wound = wp['can_wound'] or (p('Acidic') >= 3)
-    wound_up = wp['wound_up'] if wp['can_wound'] else (0.30 if p('Acidic') >= 3 else 0.0)
-    ar_up = wp['aether_rush_up'] if wp['can_wound'] else (0.45 if p('Acidic') >= 3 else 0.0)
-    relentless_mult = 2.0 if p('Relentless') >= 6 else 1.0
-    if p('Relentless') >= 3 and ar_up > 0:
-        ar_up = min(0.95, ar_up * 1.25)
-
-    # 4. Drop (Afán) interaction: caps regenerated stamina at 25% of max -> 100% Invigorated uptime & >=75% missing stamina!
-    has_drop6 = p('Drop') >= 6
-    has_drop3 = p('Drop') >= 3
-    invig_up = 1.0 if has_drop6 else (0.85 if has_drop3 else (0.75 if wp['adren_stam'] >= 50 else 0.15))
-
-    # 5. Movement Speed (including dynamic Mod MS like Keen Edge +21%, Inertial Fistguard +13.5%!)
-    ms = part_opt['ms']
-    if p('Impulse') >= 3: ms += 0.10
-    if p('Fire') == 3: ms += 0.15
-    elif p('Fire') >= 6: ms += 0.30
-    if p('Molten') == 3: ms += 0.10 * 0.74
-    elif p('Molten') >= 6: ms += 0.10
-    if p('Fleet Footed') == 3: ms += 0.20 * 0.85
-    elif p('Fleet Footed') >= 6: ms += 0.35 * 0.85
-    if p('Invigorated') == 3: ms += 0.20 * invig_up
-    elif p('Invigorated') >= 6: ms += 0.50 * invig_up
-    if p('Sprinter') == 3: ms += 0.10
-    elif p('Sprinter') >= 6: ms += 0.175
-    if lantern_id == 6: ms += 0.15 * zeal_mult * lantern_up
-    if ar_up > 0: ms += 0.15 * relentless_mult * ar_up
-    if omni_id == 4: ms += 0.105
-
-    # 6. Attack Speed (Additive, HARD-CAPPED at +50%!)
-    raw_as = part_opt['as']
-    if omni_id == 4: raw_as += 0.10
-    if p('Evasive Fury') == 3: raw_as += 0.08 * 0.90
-    elif p('Evasive Fury') >= 6: raw_as += 0.15 * 0.90
-    if p("Assassin's Frenzy") == 3: raw_as += 0.15 * 0.82
-    elif p("Assassin's Frenzy") >= 6: raw_as += 0.15 * 0.94
-    if p('Reuse') == 3: raw_as += 0.13 * 0.90
-    elif p('Reuse') >= 6: raw_as += 0.19 * 0.92
-    if p('Fire') == 3: raw_as += 0.10
-    elif p('Fire') >= 6: raw_as += 0.20
-    if p('Molten') == 3: raw_as += 0.10 * 0.74
-    elif p('Molten') >= 6: raw_as += 0.10
-    if p('Conduit') == 3: raw_as += 0.08 * lantern_up
-    elif p('Conduit') >= 6: raw_as += 0.15 * lantern_up
-    if lantern_id == 6: raw_as += 0.15 * zeal_mult * lantern_up
-    if ar_up > 0: raw_as += 0.15 * relentless_mult * ar_up
-    if tonics:
-        raw_as += 0.15 * tonic_eff
-    eff_as = min(0.50, raw_as)
-    as_overcap = max(0.0, raw_as - 0.50)
-    as_mult = 1.0 + eff_as
-
-    # 7. Raw Damage Multiplier (Additive bucket!)
-    raw_dmg = 1.0 + part_opt['raw']
-    if p('Predator') == 3: raw_dmg += 0.14 * 0.85
-    elif p('Predator') >= 6: raw_dmg += 0.35 * 0.85
-    if p('Berserker') == 3: raw_dmg += 0.20 * wp['berserker_up']
-    elif p('Berserker') >= 6: raw_dmg += 0.35 * wp['berserker_up']
-    if p('Overpower') == 3: raw_dmg += 0.20 * wp['stagger_up']
-    elif p('Overpower') >= 6: raw_dmg += 0.40 * wp['stagger_up']
-    if p('Recycle') == 3: raw_dmg += 0.30 * wp['recycle_up']
-    elif p('Recycle') >= 6: raw_dmg += 0.60 * wp['recycle_up']
-    max_stam = 100 + (100 if p('Endurance') >= 6 else (40 if p('Endurance') >= 3 else 0))
-    base_miss = max(wp['adren_stam'], 78 if has_drop6 else (45 if has_drop3 else 0))
-    miss_stam = base_miss * (max_stam / 100.0)
-    if p('Adrenaline') == 3: raw_dmg += 0.015 * (miss_stam / 10.0)
-    elif p('Adrenaline') >= 6: raw_dmg += 0.030 * (miss_stam / 10.0)
-    if can_wound:
-        if p('Savagery') == 3: raw_dmg += 0.40 * wound_up
-        elif p('Savagery') >= 6: raw_dmg += 1.00 * wound_up
-    if ar_up > 0:
-        raw_dmg += 0.15 * relentless_mult * ar_up
-    if p('Ragehunter') == 3: raw_dmg += 0.15 * 0.35
-    elif p('Ragehunter') >= 6: raw_dmg += 0.40 * 0.35
-    if p('Aetherhunter') == 3: raw_dmg += 0.20 * 0.25
-    elif p('Aetherhunter') >= 6: raw_dmg += 0.50 * 0.25
-    if p('Rage') >= 3: raw_dmg += 0.20 * (0.45 if p('Rage') >= 6 else 0.25)
-    max_hp = 1100 + (500 if p('Tough') >= 6 else (150 if p('Tough') >= 3 else 0)) + (100 if omni_id == 3 else 0) + (300 if bond_tag == 'silver_sword' else 0)
-    max_hp -= (300 if p('Berserker') >= 6 else (150 if p('Berserker') >= 3 else 0))
-    cur_hp = 100 if p('Fire') >= 3 else (max_hp * (0.65 if omni_id == 5 else 0.90))
-    if p('Tenacious') == 3: raw_dmg += 0.01 * (cur_hp / 100.0)
-    elif p('Tenacious') >= 6: raw_dmg += 0.02 * (cur_hp / 100.0)
-    if p('Energized') == 3: raw_dmg += wp['energized_val'] * 0.5
-    elif p('Energized') >= 6: raw_dmg += wp['energized_val']
-    if tonics:
-        raw_dmg += 0.2025 * tonic_eff
-    if omni_id == 5: raw_dmg += 0.24 * 0.80
-    elif omni_id == 6: raw_dmg += 0.15 * 0.75
-
-    # Bond Unique Effect
-    ue_mult = 1.0
-    ue_flat_dps = 0.0
-    if bond_tag == 'shrowd':
-        if p('Fire') >= 6: raw_dmg += 0.50 * 0.88
-        elif p('Fire') >= 3: raw_dmg += 0.50 * 0.78
-        elif omni_id == 5: raw_dmg += 0.50 * 0.35
-        else: raw_dmg += 0.50 * 0.10
-    elif bond_tag == 'riftstalker':
-        raw_dmg += 0.2475 if wp['hit_rate'] == 'fast' else 0.10
-    elif bond_tag == 'rezakiri':
-        ue_mult = 1.12
-    elif bond_tag == 'hellion':
-        ue_flat_dps = 68.0 if wp['hit_rate'] == 'fast' else 24.0
-    elif bond_tag == 'sahvyt':
-        ue_flat_dps = 85.0
-    elif bond_tag == 'frostwulf':
-        ue_flat_dps = 42.0
-    elif bond_tag == 'silver_sword':
-        ue_flat_dps = 38.0
-    elif bond_tag == 'drask':
-        raw_dmg += 0.195 if wtype in ('axe', 'hammer') else 0.075
-    elif bond_tag == 'alyra':
-        ue_flat_dps = 75.0
-    elif bond_tag == 'valomyr':
-        ue_flat_dps = 55.0 if p('Fire') == 0 and omni_id != 5 else 25.0
-    elif bond_tag == 'pangar':
-        ue_flat_dps = 42.0
-    elif bond_tag == 'phaelanx':
-        ue_flat_dps = 40.0
-    elif bond_tag == 'boreus':
-        ue_flat_dps = 32.0
-    elif bond_tag == 'skraev':
-        ue_flat_dps = 30.0
-    elif bond_tag == 'charrogg':
-        ue_flat_dps = 22.0
-    elif bond_tag == 'kharabak':
-        ue_flat_dps = 55.0
-
-    # 8. Critical Strike Multiplier
-    cc = part_opt['cc']
-    cd = 0.50
-    if p('Cunning') == 3: cc += 0.04
-    elif p('Cunning') >= 6: cc += 0.10; cd += 0.30
-    pulse_cc = 0.0
-    if p('Pulse') == 3: pulse_cc = 0.125
-    elif p('Pulse') >= 6: pulse_cc = 0.20; cd += 0.15
-    if p('Galvanized') == 3: cc += (shields / 100.0) * 0.01
-    elif p('Galvanized') >= 6: cc += (shields / 50.0) * 0.01; cd += 0.15
-    if p('Impulse') == 3: cd += min(0.50, ms) / 0.05 * 0.04
-    elif p('Impulse') >= 6: cd += min(0.50, ms) / 0.05 * 0.10
-    if omni_id == 2:
-        cc += 0.08
-        cd += 0.08 + 0.08
-        cc += 0.50 * 0.20
-    eff_cc = min(1.0, pulse_cc + (1.0 - pulse_cc) * cc)
-    crit_mult = 1.0 + eff_cc * cd
-    if p('Pulse') >= 6:
-        crit_mult *= wp['pulse_nuke_bonus']
-
-    # 9. Weapon + Omnicell + Lantern DPS
-    omni_crit = 1.0 + min(1.0, cc) * cd
-    weapon_dps = (wp['base_dps'] * part_opt['mult'] * ue_mult * as_mult * raw_dmg * crit_mult) + (ue_flat_dps * raw_dmg * omni_crit)
-
-    omni_cd_mult = 0.80 if p('Omnisurge') >= 6 else (0.89 if p('Omnisurge') >= 3 else 1.0)
-    omni_dps = 0.0
-    if omni_id == 5:
-        if p('Fire') >= 3:
-            omni_dps = 0.0
-            raw_dmg -= 0.24 * 0.80
-            weapon_dps = (wp['base_dps'] * part_opt['mult'] * ue_mult * as_mult * raw_dmg * crit_mult) + (ue_flat_dps * raw_dmg * omni_crit)
-        else:
-            cycle = 25.0 * (0.88 if p('Omnisurge') >= 6 else 1.0)
-            omni_dps = (3500.0 / cycle) * raw_dmg * omni_crit
-    elif omni_id == 2:
-        omni_dps = (800.0 / (17.0 * omni_cd_mult)) * raw_dmg * omni_crit
-    elif omni_id == 4:
-        if version == '1.12.0':
-            t_mult, t_cd = 1.0 + (ms * 100.0) * 0.05, max(4.0, 5.5) * omni_cd_mult
-        else:
-            t_mult, t_cd = 1.0 + (ms * 100.0) * 0.03, max(6.0, 7.5) * omni_cd_mult
-        omni_dps = (450.0 * t_mult / t_cd) * raw_dmg * omni_crit
-    elif omni_id == 1:
-        b_mult, b_cd = (1.75, 30.0 * omni_cd_mult) if version == '1.12.0' else (2.00, 20.0 * omni_cd_mult)
-        omni_dps = (shields * b_mult / b_cd) * raw_dmg * omni_crit
-    elif omni_id == 3:
-        omni_dps = (1100.0 / (40.0 * omni_cd_mult)) * raw_dmg * omni_crit
-
-    l_dmg = LANTERN_META[lantern_id]['dmg'] * zeal_mult
-    lantern_dps = (l_dmg / lantern_cd) * raw_dmg * omni_crit
-    total_dps = weapon_dps + omni_dps + lantern_dps
-
-    return {
-        'total_dps': round(total_dps, 1),
-        'weapon_dps': round(weapon_dps, 1),
-        'omni_dps': round(omni_dps, 1),
-        'lantern_dps': round(lantern_dps, 1),
-        'raw_pct': round((raw_dmg - 1.0) * 100, 1),
-        'as_pct': round(eff_as * 100, 1),
-        'as_overcap': round(as_overcap * 100, 1),
-        'ms_pct': round(ms * 100, 1),
-        'cc_pct': round(eff_cc * 100, 1),
-        'cd_pct': round(cd * 100, 1),
-        'shields': round(shields),
-        'bond_tag': bond_tag,
-        'glass_cannon': bool(p('Fire') >= 3 or (bond_tag == 'shrowd')),
-    }
-
-# --- EXACT LEGAL GEAR SOLVER (supports 1-perk AND 2-perk bonds like Silver Sword!) ---
+# --- EXACT LEGAL GEAR SOLVER (PRE-INDEXED & CACHED) ---
 ARMOUR_BY_SLOT = defaultdict(list)
+ARMOUR_PERK_SLOTS = defaultdict(set)
 for aid, a in ARMOURS.items():
     stat = a['stats'][-1]
     perks_map = stat.get('perks', {})
@@ -412,6 +198,8 @@ for aid, a in ARMOURS.items():
         'id': int(aid), 'en': a['name']['en'], 'es': a['name'].get('es', a['name']['en']),
         'perk': pid, 'cell_slot': a['cell'],
     })
+    ARMOUR_PERK_SLOTS[PERK_INFO[pid]['en']].add(a['type'])
+CELL_ONLY_PERKS = {p for p in PERK_BY_EN if not ARMOUR_PERK_SLOTS[p]}
 
 LEGENDARIES = defaultdict(list)
 BONDS_BY_WTYPE_EL = defaultdict(list)
@@ -448,298 +236,575 @@ def match_cells_to_slots(need_perks, armor_slots):
         items.append(CELL3_BY_PERK[pid])
     insight_idxs = [i for i, (_, st) in enumerate(items) if st == 'insight']
     if not insight_idxs: return None
-    l_idx = insight_idxs[0]
-    lantern_cell = items[l_idx][0]
-    rem = [items[i] for i in range(len(items)) if i != l_idx]
-    used = [False] * 6
-    assigned = [0] * 4
-    def bt(s_idx):
-        if s_idx == 4: return True
-        req = armor_slots[s_idx]
-        for i in range(6):
-            if not used[i] and rem[i][1] == req:
-                used[i] = True
-                assigned[s_idx] = rem[i][0]
-                if bt(s_idx + 1): return True
-                used[i] = False
-        return False
-    if not bt(0): return None
-    w_cells = [rem[i][0] for i in range(6) if not used[i]]
-    return (w_cells, assigned, lantern_cell)
-
-def solve_legal_build(wtype, target_perks, omni_id, lantern_id, version='1.14.6', force_bond_tag=None, part_opt=None, force_element=None):
-    if part_opt is None: part_opt = WEAPON_PART_OPTS[wtype][0]
-    if version == '1.12.0':
-        for pname in target_perks:
-            if pname not in AV_112: return None
-
-    bonds = get_bonds_by_tag(wtype, force_bond_tag, version, force_element)
-    if not bonds: return None
-
-    base_counts = Counter()
-    for pname, val in target_perks.items():
-        if val <= 0: continue
-        base_counts[PERK_BY_EN[pname]] = val // 3
-
-    for leg, bond, btag in bonds:
-        # Handle 1-perk (36 pts) OR 2-perk bonds (39 pts, e.g. Silver Sword adds Guardian +3!)
-        target_counts = base_counts.copy()
-        extra_perks = {}
-        ok = True
-        for bpid, bcnt in bond['perks'].items():
-            if target_counts[bpid] >= bcnt:
-                pass
-            elif len(bond['perks']) == 2 and bpid == PERK_BY_EN['Guardian']:
-                # Silver Sword bonus Guardian +3 on top of 36-pt build!
-                target_counts[bpid] += bcnt
-                extra_perks['Guardian'] = 3
-            else:
-                ok = False
-                break
-        if not ok: continue
-        if not any(PERK_INFO[pid]['type'] == 'insight' for pid in target_counts): continue
-
-        # Subtract bond perks first
-        rem_after_bond = target_counts.copy()
-        for bpid, bcnt in bond['perks'].items():
-            rem_after_bond[bpid] -= bcnt
-        if sum(rem_after_bond.values()) != 11: continue # 4 armour innates + 7 cells = 11!
-
-        cand_armour = {}
-        valid_slots = True
-        for slot in ('head', 'torso', 'arms', 'legs'):
-            cand_armour[slot] = [a for a in ARMOUR_BY_SLOT[slot] if rem_after_bond[a['perk']] > 0]
-            if not cand_armour[slot]: valid_slots = False; break
-        if not valid_slots: continue
-
-        for h in cand_armour['head']:
-            c1 = rem_after_bond.copy(); c1[h['perk']] -= 1
-            for t in cand_armour['torso']:
-                if c1[t['perk']] <= 0: continue
-                c2 = c1.copy(); c2[t['perk']] -= 1
-                for ar in cand_armour['arms']:
-                    if c2[ar['perk']] <= 0: continue
-                    c3 = c2.copy(); c3[ar['perk']] -= 1
-                    for lg in cand_armour['legs']:
-                        if c3[lg['perk']] <= 0: continue
-                        c4 = c3.copy(); c4[lg['perk']] -= 1
-                        need = []
-                        for pid, cnt in c4.items(): need.extend([pid] * cnt)
-                        if len(need) != 7: continue
-                        m = match_cells_to_slots(need, [h['cell_slot'], t['cell_slot'], ar['cell_slot'], lg['cell_slot']])
-                        if m:
-                            w_cells, a_cells, l_cell = m
-                            nums = [
-                                8, 0,
-                                leg['id'], 1, w_cells[0], w_cells[1],
-                                part_opt['parts'][0], part_opt['parts'][1], part_opt['parts'][2],
-                                bond['id'],
-                                h['id'], 1, a_cells[0],
-                                t['id'], 1, a_cells[1],
-                                ar['id'], 1, a_cells[2],
-                                lg['id'], 1, a_cells[3],
-                                lantern_id, l_cell,
-                                omni_id
-                            ]
-                            code = sq.encode(nums)
-                            final_perks = dict(target_perks)
-                            for ek, ev in extra_perks.items():
-                                final_perks[ek] = final_perks.get(ek, 0) + ev
-                            return {
-                                'code': code,
-                                'url': f'https://dauntless-builder.com/reforged/b/{code}',
-                                'weapon_es': leg['es'],
-                                'bond_es': bond['es'],
-                                'bond_en': bond['en'],
-                                'bond_tag': btag,
-                                'bond_ue': BOND_UE_DESC[btag]['ue'] if btag in BOND_UE_DESC else '',
-                                'element': leg['element'],
-                                'armour': [h['es'], t['es'], ar['es'], lg['es']],
-                                'parts_es': part_opt['es'],
-                                'part_id': part_opt['id'],
-                                'final_perks': final_perks,
-                            }
+    for l_idx in insight_idxs:
+        lantern_cell = items[l_idx][0]
+        rem = [items[i] for i in range(len(items)) if i != l_idx]
+        used = [False] * 6
+        assigned = [0] * 4
+        def bt(s_idx):
+            if s_idx == 4: return True
+            req = armor_slots[s_idx]
+            for i in range(6):
+                if not used[i] and rem[i][1] == req:
+                    used[i] = True
+                    assigned[s_idx] = rem[i][0]
+                    if bt(s_idx + 1): return True
+                    used[i] = False
+            return False
+        if bt(0):
+            w_cells = [rem[i][0] for i in range(6) if not used[i]]
+            return (w_cells, assigned, lantern_cell)
     return None
 
-def generate_candidates(wtype, omni_id, version='1.14.6', tonics=False, safe_mode=False, force_element=None):
+SOLVE_CACHE = {}
+
+def solve_gear_core(bond_id, rem_items_tuple):
+    key = (bond_id, rem_items_tuple)
+    if key in SOLVE_CACHE: return SOLVE_CACHE[key]
+    rem_after_bond = Counter(dict(rem_items_tuple))
+    cand_armour = {}
+    for slot in ('head', 'torso', 'arms', 'legs'):
+        cand = [a for a in ARMOUR_BY_SLOT[slot] if rem_after_bond[a['perk']] > 0]
+        if not cand: SOLVE_CACHE[key] = None; return None
+        cand_armour[slot] = cand
+    for h in cand_armour['head']:
+        c1 = rem_after_bond.copy(); c1[h['perk']] -= 1
+        for t in cand_armour['torso']:
+            if c1[t['perk']] <= 0: continue
+            c2 = c1.copy(); c2[t['perk']] -= 1
+            for ar in cand_armour['arms']:
+                if c2[ar['perk']] <= 0: continue
+                c3 = c2.copy(); c3[ar['perk']] -= 1
+                for lg in cand_armour['legs']:
+                    if c3[lg['perk']] <= 0: continue
+                    c4 = c3.copy(); c4[lg['perk']] -= 1
+                    need = []
+                    for pid, cnt in c4.items():
+                        if cnt > 0: need.extend([pid] * cnt)
+                    if len(need) != 7: continue
+                    m = match_cells_to_slots(need, [h['cell_slot'], t['cell_slot'], ar['cell_slot'], lg['cell_slot']])
+                    if m:
+                        res = (h, t, ar, lg, m[0], m[1], m[2])
+                        SOLVE_CACHE[key] = res
+                        return res
+    SOLVE_CACHE[key] = None
+    return None
+
+def solve_legal_build_for_bond(wtype, target_perks, omni_id, lantern_id, bond_tuple, version='1.14.6', part_opt=None):
+    leg, bond, btag = bond_tuple
+    if part_opt is None: part_opt = WEAPON_PART_OPTS[wtype][0]
+    if version == '1.12.0':
+        for pname, val in target_perks.items():
+            if val > 0 and pname not in AV_112: return None
+    target_counts = Counter()
+    for pname, val in target_perks.items():
+        if val <= 0: continue
+        target_counts[PERK_BY_EN[pname]] = val // 3
+    extra_perks = {}
+    for bpid, bcnt in bond['perks'].items():
+        if target_counts[bpid] >= bcnt: pass
+        elif len(bond['perks']) == 2 and bpid == PERK_BY_EN['Guardian']:
+            target_counts[bpid] += bcnt
+            extra_perks['Guardian'] = 3
+        else: return None
+    if not any(PERK_INFO[pid]['type'] == 'insight' for pid in target_counts): return None
+    rem_after_bond = target_counts.copy()
+    for bpid, bcnt in bond['perks'].items(): rem_after_bond[bpid] -= bcnt
+    rem_clean = tuple(sorted((pid, cnt) for pid, cnt in rem_after_bond.items() if cnt > 0))
+    if sum(cnt for _, cnt in rem_clean) != 11: return None
+    solved = solve_gear_core(bond['id'], rem_clean)
+    if not solved: return None
+    h, t, ar, lg, w_cells, a_cells, l_cell = solved
+    nums = [
+        8, 0, leg['id'], 1, w_cells[0], w_cells[1],
+        part_opt['parts'][0], part_opt['parts'][1], part_opt['parts'][2],
+        bond['id'], h['id'], 1, a_cells[0], t['id'], 1, a_cells[1],
+        ar['id'], 1, a_cells[2], lg['id'], 1, a_cells[3],
+        lantern_id, l_cell, omni_id
+    ]
+    code = sq.encode(nums)
+    final_perks = {k: v for k, v in target_perks.items() if v > 0}
+    for ek, ev in extra_perks.items(): final_perks[ek] = final_perks.get(ek, 0) + ev
+    return {
+        'code': code, 'url': f'https://dauntless-builder.com/reforged/b/{code}',
+        'weapon_es': leg['es'], 'bond_es': bond['es'], 'bond_en': bond['en'],
+        'bond_tag': btag, 'bond_ue': BOND_UE_DESC[btag]['ue'] if btag in BOND_UE_DESC else '',
+        'element': leg['element'], 'armour': [h['es'], t['es'], ar['es'], lg['es']],
+        'parts_es': part_opt['es'], 'part_id': part_opt['id'], 'final_perks': final_perks,
+    }
+
+# --- MECHANICALLY VERIFIED DPS EVALUATOR ---
+def evaluate_build(wtype, perks_dict, omni_id, lantern_id, version='1.14.6', tonics=False, bond_tag='sahvyt', part_opt=None, fast_only=False):
     wp = WEAPON_PROFILES[wtype]
-    cands = []
+    if part_opt is None: part_opt = WEAPON_PART_OPTS[wtype][0]
+    g = perks_dict.get
+    p_fire = g('Fire', 0)
+    part_raw = 0.0 if (part_opt['full_hp_only'] and (p_fire >= 3 or omni_id == 5)) else part_opt['raw']
 
-    if force_element:
-        el_bonds = {
-            'frost': ['silver_sword', 'frostwulf', 'pangar', 'boreus'],
-            'blaze': ['hellion', 'phaelanx', 'embermane', 'charrogg'],
-            'terra': ['kharabak', 'skarn', 'fenroar'],
-            'shock': ['sahvyt', 'drask', 'stormclaw'],
-            'umbral': ['shrowd', 'riftstalker'],
-            'radiant': ['rezakiri', 'alyra', 'valomyr'],
-        }[force_element]
-        bond_tags = el_bonds
-        lanterns = [7] if omni_id == 1 else ([6, 1] if omni_id == 4 else [7, 6, 1])
-    elif omni_id == 1:
-        lanterns = [7]
-        bond_tags = ['silver_sword', 'frostwulf', 'skarn', 'alyra', 'rezakiri']
-    elif omni_id == 4:
-        lanterns = [6, 1]
-        bond_tags = ['shrowd', 'rezakiri', 'riftstalker', 'sahvyt', 'hellion', 'drask', 'alyra']
-    elif omni_id == 5:
-        lanterns = [7, 6, 1]
-        bond_tags = ['rezakiri', 'riftstalker', 'sahvyt', 'hellion', 'shrowd', 'drask']
+    p_omni = g('Omnisurge', 0)
+    omni_cd_mult = 0.80 if p_omni >= 6 else (0.89 if p_omni >= 3 else 1.0)
+    p_zeal = g('Zeal', 0)
+    zeal_mult = 1.65 if p_zeal >= 6 else (1.35 if p_zeal >= 3 else 1.0)
+
+    # Verified Reforged Lantern Charge-Bar Physics (30s base passive -> ~25s active combat = 4.0%/s)
+    p_cat = g('Catalyst', 0)
+    tonic_eff = 1.0 + (0.60 if p_cat >= 6 else (0.30 if p_cat >= 3 else 0.0)) + (part_opt['tonic_bonus'] if tonics else 0.0)
+    charge_rate = 4.0
+    if tonics: charge_rate += 1.20 * tonic_eff
+    p_aa = g('Aetheric Attunement', 0)
+    if p_aa == 3: charge_rate += 0.67
+    elif p_aa >= 6: charge_rate += 1.67
+    p_ae = g('Aetheric Evasion', 0)
+    if p_ae == 3: charge_rate += 1.20
+    elif p_ae >= 6: charge_rate += 2.80
+    if p_omni >= 6:
+        charge_rate += (2.40 if omni_id == 4 else (1.50 if omni_id in (1, 2, 6) else (1.00 if omni_id == 5 else 0.70)))
+    lantern_cd = max(8.0, 100.0 / charge_rate)
+    lmeta = LANTERN_META[lantern_id]
+    lantern_up = min(1.0, lmeta['dur'] / lantern_cd) if lmeta['dur'] > 1 else 1.0
+
+    # Wound & Aether Rush (strictly War Pike & Chain Blades)
+    can_wound = wp['can_wound']
+    p_rel = g('Relentless', 0)
+    if can_wound:
+        wound_up = min(0.80, wp['wound_up'] + part_opt['wound_bonus'])
+        ar_up = min(0.92, wp['aether_rush_up'] + part_opt['ar_bonus'])
+        relentless_mult = 2.0 if p_rel >= 6 else 1.0
+        if p_rel >= 3: ar_up = min(0.95, ar_up * 1.25)
     else:
-        lanterns = [6, 1, 7]
-        bond_tags = ['shrowd', 'rezakiri', 'riftstalker', 'sahvyt', 'hellion', 'drask', 'alyra']
+        wound_up = 0.0; ar_up = 0.0; relentless_mult = 1.0
 
-    if tonics:
-        insight_opts = [{'Catalyst': 6}]
-        if version == '1.14.6': insight_opts.append({'Catalyst': 6, 'Reuse': 3})
-        else: insight_opts.append({'Catalyst': 6, 'Molten': 3})
-    else:
-        if version == '1.14.6':
-            insight_opts = [{'Reuse': 3, 'Molten': 3}, {'Reuse': 6}, {'Molten': 6}, {'Molten': 3}, {'Reuse': 3}, {'Drop': 6}]
-        else:
-            insight_opts = [{'Molten': 3}, {'Molten': 6}, {'Aetheric Attunement': 3}, {'Conduit': 3}]
+    # Drop & Stamina
+    p_drop = g('Drop', 0)
+    invig_up = 1.0 if p_drop >= 6 else (0.85 if p_drop >= 3 else (0.72 if wp['adren_stam'] >= 50 else 0.15))
 
-    if version == '1.14.6':
-        if omni_id == 1:
-            cores = [
-                {'Galvanized': 6, 'Cunning': 6, 'Impulse': 6, 'Predator': 6, 'Berserker': 6},
-                {'Galvanized': 6, 'Cunning': 6, 'Impulse': 6, 'Conservation': 6, 'Predator': 6},
-                {'Galvanized': 6, 'Cunning': 6, 'Impulse': 6, 'Conservation': 6, 'Berserker': 6},
-                {'Galvanized': 6, 'Cunning': 6, 'Pulse': 6, 'Predator': 6, 'Berserker': 6},
-                {'Galvanized': 6, 'Cunning': 6, 'Impulse': 6, 'Overpower': 6, 'Berserker': 6},
-                {'Galvanized': 6, 'Cunning': 6, 'Impulse': 6, 'Recycle': 6, 'Predator': 6},
-            ]
+    # Movement Speed (static vs transient for Conservation accuracy)
+    static_ms = 0.0
+    transient_ms = part_opt['tms']
+    p_imp = g('Impulse', 0)
+    if p_imp >= 3: static_ms += 0.10
+    if p_fire == 3: static_ms += 0.15
+    elif p_fire >= 6: static_ms += 0.30
+    p_spr = g('Sprinter', 0)
+    if p_spr == 3: static_ms += 0.10
+    elif p_spr >= 6: static_ms += 0.175
+
+    p_mol = g('Molten', 0)
+    if p_mol == 3: transient_ms += 0.074
+    elif p_mol >= 6: transient_ms += 0.10
+    p_ff = g('Fleet Footed', 0)
+    if p_ff == 3: transient_ms += 0.17
+    elif p_ff >= 6: transient_ms += 0.2975
+    p_inv = g('Invigorated', 0)
+    if p_inv == 3: transient_ms += 0.20 * invig_up
+    elif p_inv >= 6: transient_ms += 0.50 * invig_up
+    p_rd = g('Rushdown', 0)
+    if p_rd == 3: transient_ms += 0.04
+    elif p_rd >= 6: transient_ms += 0.08
+    if lantern_id == 6: transient_ms += 0.15 * zeal_mult * lantern_up
+    if ar_up > 0.0: transient_ms += 0.15 * relentless_mult * ar_up
+    if omni_id == 4: transient_ms += 0.105
+    ms = static_ms + transient_ms
+
+    # Shields
+    p_aeg = g('Aegis', 0)
+    shield_mult = 1.0 + (0.15 if omni_id == 1 else 0.0) + (0.50 if bond_tag == 'silver_sword' else 0.0) + (0.20 if p_aeg >= 6 else (0.11 if p_aeg >= 3 else 0.0))
+    max_shields = 0.0; shield_gen_ps = 0.0
+    if omni_id == 1:
+        max_shields += 500.0 * shield_mult; shield_gen_ps += 20.0 * shield_mult
+    if lantern_id == 7:
+        max_shields += min(600.0 * shield_mult, 360.0 * zeal_mult * shield_mult)
+        shield_gen_ps += 30.0 * zeal_mult * lantern_up * shield_mult
+    if bond_tag == 'frostwulf' or bond_tag == 'skarn':
+        max_shields += 450.0 * shield_mult; shield_gen_ps += 18.0 * shield_mult
+    elif bond_tag == 'alyra':
+        max_shields += 250.0 * shield_mult; shield_gen_ps += 10.0 * shield_mult
+    p_fort = g('Fortress', 0)
+    if p_fort == 3: max_shields += 240.0 * shield_mult; shield_gen_ps += 7.0 * shield_mult
+    elif p_fort >= 6: max_shields += 360.0 * shield_mult; shield_gen_ps += 10.0 * shield_mult
+    p_strat = g('Strategist', 0)
+    if p_strat == 3: max_shields += 250.0 * shield_mult; shield_gen_ps += 10.0 * shield_mult
+    elif p_strat >= 6: max_shields += 400.0 * shield_mult; shield_gen_ps += 17.0 * shield_mult
+    p_cons = g('Conservation', 0)
+    if p_cons >= 3 and transient_ms >= 0.08:
+        cs = min(1.0, transient_ms / 0.25) * shield_mult
+        max_shields += (280.0 if p_cons == 3 else 520.0) * cs
+        shield_gen_ps += (20.0 if p_cons == 3 else 42.0) * cs
+
+    # Earth cell detonates shields > 200 (flat non-crit detonation, wipes held shields to ~150)
+    p_earth = g('Earth', 0)
+    earth_dps_base = 0.0
+    if p_earth >= 3 and shield_gen_ps > 0.0:
+        earth_dps_base = ((shield_gen_ps / 120.0) * 600.0) if p_earth >= 6 else ((shield_gen_ps / 210.0) * 400.0)
+        if max_shields > 150.0: max_shields = 150.0
+
+    # Attack Speed (Additive, Hard-Capped at +50%; 2-state mix for Jensen realism)
+    as_steady = part_opt['as'] + (0.10 if omni_id == 4 else 0.0)
+    as_proc = 0.0
+    if p_fire == 3: as_steady += 0.10
+    elif p_fire >= 6: as_steady += 0.20
+    if tonics: as_steady += 0.15 * tonic_eff
+    if p_mol >= 6: as_steady += 0.10
+    elif p_mol == 3: as_proc += 0.074
+    if g('Grace', 0) >= 6: as_steady += 0.085
+    p_ef = g('Evasive Fury', 0)
+    if p_ef == 3: as_proc += 0.072
+    elif p_ef >= 6: as_proc += 0.135
+    p_af = g("Assassin's Frenzy", 0)
+    if p_af == 3: as_proc += 0.123
+    elif p_af >= 6: as_proc += 0.141
+    p_re = g('Reuse', 0)
+    if p_re == 3: as_proc += 0.117
+    elif p_re >= 6: as_proc += 0.1748
+    p_con = g('Conduit', 0)
+    if p_con == 3: as_proc += 0.08 * lantern_up
+    elif p_con >= 6: as_proc += 0.15 * lantern_up
+    if lantern_id == 6: as_proc += 0.15 * zeal_mult * lantern_up
+    if ar_up > 0.0: as_proc += 0.15 * relentless_mult * ar_up
+
+    p_red = g('Reduce', 0)
+    reduce_pen = 0.30 if p_red >= 6 else (0.15 if p_red >= 3 else 0.0)
+    raw_as = as_steady + as_proc - reduce_pen
+    as_high = min(0.50, max(-0.40, as_steady + as_proc * 1.08 - reduce_pen))
+    as_low  = min(0.50, max(-0.40, as_steady + as_proc * 0.45 - reduce_pen))
+    eff_as = 0.78 * as_high + 0.22 * as_low
+    as_overcap = max(0.0, raw_as - 0.50)
+    as_mult = 1.0 + eff_as
+
+    # Raw Damage Multiplier (Additive bucket)
+    raw_dmg = 1.0 + part_raw
+    stag_up = min(0.65, wp['stagger_up'] + part_opt['stag_bonus'] + lmeta['stag_bonus'])
+    p_pred = g('Predator', 0)
+    if p_pred == 3: raw_dmg += 0.119
+    elif p_pred >= 6: raw_dmg += 0.2975
+    p_ber = g('Berserker', 0)
+    if p_ber == 3: raw_dmg += 0.20 * wp['berserker_up']
+    elif p_ber >= 6: raw_dmg += 0.35 * wp['berserker_up']
+    p_op = g('Overpower', 0)
+    if p_op == 3: raw_dmg += 0.20 * stag_up
+    elif p_op >= 6: raw_dmg += 0.40 * stag_up
+    p_rec = g('Recycle', 0)
+    if p_rec == 3: raw_dmg += 0.30 * wp['recycle_up']
+    elif p_rec >= 6: raw_dmg += 0.60 * wp['recycle_up']
+    if p_red == 3: raw_dmg += 0.20
+    elif p_red >= 6: raw_dmg += 0.50
+    p_adr = g('Adrenaline', 0)
+    if p_adr >= 3:
+        p_end = g('Endurance', 0)
+        max_stam = 200.0 if p_end >= 6 else (140.0 if p_end >= 3 else 100.0)
+        base_miss = max(wp['adren_stam'], 78 if p_drop >= 6 else (45 if p_drop >= 3 else 0))
+        miss_stam = base_miss * (max_stam / 100.0)
+        raw_dmg += (0.030 if p_adr >= 6 else 0.015) * (miss_stam / 10.0)
+    if can_wound:
+        p_sav = g('Savagery', 0)
+        if p_sav == 3: raw_dmg += 0.40 * wound_up
+        elif p_sav >= 6: raw_dmg += 1.00 * wound_up
+        raw_dmg += 0.15 * relentless_mult * ar_up
+    p_rh = g('Ragehunter', 0)
+    if p_rh == 3: raw_dmg += 0.0525
+    elif p_rh >= 6: raw_dmg += 0.14
+    p_ah = g('Aetherhunter', 0)
+    if p_ah == 3: raw_dmg += 0.05
+    elif p_ah >= 6: raw_dmg += 0.125
+    p_cas = g('Cascade', 0)
+    if p_cas == 3: raw_dmg += 0.0625 * lantern_up
+    elif p_cas >= 6: raw_dmg += 0.1125 * lantern_up
+    p_rg = g('Rage', 0)
+    if p_rg >= 3 and p_pred == 0:
+        raw_dmg += 0.09 if p_rg >= 6 else 0.05
+    p_ten = g('Tenacious', 0)
+    if p_ten >= 3:
+        p_tgh = g('Tough', 0)
+        max_hp = 1100.0 + (500.0 if p_tgh >= 6 else (150.0 if p_tgh >= 3 else 0.0)) + (100.0 if omni_id == 3 else 0.0) + (300.0 if bond_tag == 'silver_sword' else 0.0) - (300.0 if p_ber >= 6 else (150.0 if p_ber >= 3 else 0.0))
+        cur_hp = 100.0 if p_fire >= 3 else (max_hp * (0.65 if omni_id == 5 else 0.90))
+        raw_dmg += (0.02 if p_ten >= 6 else 0.01) * (cur_hp / 100.0)
+    p_en = g('Energized', 0)
+    if p_en == 3: raw_dmg += wp['energized_val'] * 0.5
+    elif p_en >= 6: raw_dmg += wp['energized_val']
+    if tonics: raw_dmg += 0.2025 * tonic_eff
+    if omni_id == 5 and p_fire == 0: raw_dmg += 0.192
+    elif omni_id == 6: raw_dmg += 0.15 * min(1.0, 15.0 / (20.0 * omni_cd_mult))
+
+    # Weapon Unique Effects (verified per weapon class in weapons.json)
+    ue_mult = 1.0; ue_flat_dps = 0.0
+    if bond_tag == 'shrowd':
+        raw_dmg += 0.44 if p_fire >= 6 else (0.39 if p_fire >= 3 else (0.175 if omni_id == 5 else 0.05))
+    elif bond_tag == 'riftstalker':
+        raw_dmg += 0.2475 if wp['hit_rate'] == 'fast' else 0.15
+    elif bond_tag == 'rezakiri': ue_mult = 1.12
+    elif bond_tag == 'hellion': ue_flat_dps = wp['hellion_dps']
+    elif bond_tag == 'sahvyt': ue_flat_dps = 85.0
+    elif bond_tag == 'frostwulf': ue_flat_dps = 42.0
+    elif bond_tag == 'silver_sword': ue_flat_dps = 38.0
+    elif bond_tag == 'drask': raw_dmg += 0.195 if wp['drask_head'] else 0.075
+    elif bond_tag == 'alyra': ue_flat_dps = 75.0
+    elif bond_tag == 'valomyr': ue_flat_dps = 55.0 if p_fire == 0 and omni_id != 5 else 25.0
+    elif bond_tag == 'pangar': ue_flat_dps = 42.0
+    elif bond_tag == 'phaelanx': ue_flat_dps = 40.0
+    elif bond_tag == 'boreus': ue_flat_dps = 32.0
+    elif bond_tag == 'skraev': ue_flat_dps = 30.0
+    elif bond_tag == 'charrogg': ue_flat_dps = 22.0
+    elif bond_tag == 'kharabak': ue_flat_dps = 55.0
+
+    # Critical Strike & Omnicell DPS
+    p_cun = g('Cunning', 0); p_pul = g('Pulse', 0); p_gal = g('Galvanized', 0)
+    base_cc = part_opt['cc'] + (0.10 if p_cun >= 6 else (0.04 if p_cun == 3 else 0.0))
+    base_cd = 0.50 + (0.30 if p_cun >= 6 else 0.0) + (0.15 if p_pul >= 6 else 0.0) + (0.15 if p_gal >= 6 else 0.0)
+    if p_imp == 3: base_cd += min(0.50, ms) * 0.8
+    elif p_imp >= 6: base_cd += min(0.50, ms) * 2.0
+    if omni_id == 2:
+        base_cc += 0.08 + 0.50 * min(0.42, 0.25 / omni_cd_mult)
+        base_cd += 0.16
+    pulse_cc = 0.20 if p_pul >= 6 else (0.125 if p_pul == 3 else 0.0)
+    pulse_nb = wp['pulse_nuke_bonus'] if p_pul >= 6 else 1.0
+
+    # Active lantern damage is Item-type (scales with Zeal, does NOT crit or multiply with weapon Predator)
+    ldps = (lmeta['dmg'] * zeal_mult) / lantern_cd
+
+    def eval_sh(avg_sh, slam_base):
+        cc = base_cc + ((avg_sh / 5000.0) if p_gal >= 6 else ((avg_sh / 10000.0) if p_gal == 3 else 0.0))
+        eff_cc = min(1.0, pulse_cc + (1.0 - pulse_cc) * cc)
+        crit_mult = (1.0 + eff_cc * base_cd) * pulse_nb
+        omni_crit = 1.0 + min(1.0, cc) * base_cd
+        wdps = (wp['base_dps'] * part_opt['mult'] * ue_mult * as_mult * raw_dmg * crit_mult) + (ue_flat_dps * raw_dmg * omni_crit) + (earth_dps_base * raw_dmg)
+        if omni_id == 5:
+            odps = 0.0 if p_fire >= 3 else (3500.0 / (25.0 * (0.88 if p_omni >= 6 else (0.94 if p_omni >= 3 else 1.0)))) * raw_dmg * omni_crit
+        elif omni_id == 2:
+            odps = (800.0 / (17.0 * omni_cd_mult)) * raw_dmg * omni_crit
         elif omni_id == 4:
-            cores = [
-                {'Impulse': 6, 'Cunning': 6, 'Fire': 6, 'Predator': 6, 'Fleet Footed': 6},
-                {'Impulse': 6, 'Cunning': 6, 'Fire': 6, 'Berserker': 6, 'Fleet Footed': 6},
-                {'Impulse': 6, 'Cunning': 6, 'Invigorated': 6, 'Adrenaline': 6, 'Predator': 6}, # Drop+Invig+Adren!
-                {'Impulse': 6, 'Cunning': 6, 'Pulse': 6, 'Predator': 6, 'Fleet Footed': 6},
-                {'Impulse': 6, 'Cunning': 6, 'Predator': 6, 'Berserker': 6, 'Fleet Footed': 6},
-                {'Impulse': 6, 'Cunning': 6, 'Predator': 6, 'Berserker': 6, 'Invigorated': 6},
-            ]
-        else:
-            cores = [
-                {'Fire': 6, 'Impulse': 6, 'Cunning': 6, 'Berserker': 6, 'Overpower': 6},
-                {'Fire': 6, 'Impulse': 6, 'Cunning': 6, 'Predator': 6, 'Berserker': 6},
-                {'Fire': 6, 'Impulse': 6, 'Cunning': 6, 'Berserker': 6, 'Adrenaline': 6},
-                {'Fire': 6, 'Impulse': 6, 'Cunning': 6, 'Recycle': 6, 'Berserker': 6},
-                {'Fire': 6, 'Impulse': 6, 'Cunning': 6, 'Predator': 6, 'Overpower': 6},
-                {'Fire': 6, 'Impulse': 6, 'Cunning': 6, 'Predator': 6, 'Adrenaline': 6},
-                {'Impulse': 6, 'Cunning': 6, 'Invigorated': 6, 'Adrenaline': 6, 'Predator': 6}, # Drop+Invig+Adren!
-                {'Impulse': 6, 'Cunning': 6, 'Pulse': 6, 'Predator': 6, 'Berserker': 6},
-                {'Impulse': 6, 'Cunning': 6, 'Pulse': 6, 'Predator': 6, 'Recycle': 6},
-                {'Impulse': 6, 'Cunning': 6, 'Predator': 6, 'Berserker': 6, 'Overpower': 6},
-                {'Impulse': 6, 'Cunning': 6, 'Predator': 6, 'Berserker': 6, 'Evasive Fury': 6},
-                {'Cunning': 6, 'Pulse': 6, 'Predator': 6, 'Berserker': 6, 'Overpower': 6},
-            ]
-            if wp['can_wound']:
-                cores += [
-                    {'Savagery': 6, 'Relentless': 6, 'Impulse': 6, 'Cunning': 6, 'Fire': 6},
-                    {'Savagery': 6, 'Relentless': 6, 'Impulse': 6, 'Cunning': 6, 'Predator': 6},
-                    {'Savagery': 6, 'Relentless': 6, 'Impulse': 6, 'Cunning': 6, 'Berserker': 6},
-                    {'Savagery': 6, 'Relentless': 6, 'Impulse': 6, 'Cunning': 6, 'Overpower': 6},
-                    {'Savagery': 6, 'Relentless': 6, 'Cunning': 6, 'Pulse': 6, 'Predator': 6},
-                ]
+            if version == '1.12.0': odps = (450.0 * (1.0 + ms * 5.0) / max(4.2, 5.2 * omni_cd_mult)) * raw_dmg * omni_crit
+            else: odps = (450.0 * (1.0 + ms * 3.0) / max(5.8, 7.2 * omni_cd_mult)) * raw_dmg * omni_crit
+        elif omni_id == 1:
+            odps = slam_base * raw_dmg * omni_crit
+        elif omni_id == 3:
+            odps = (1100.0 / (40.0 * omni_cd_mult)) * raw_dmg * omni_crit
+        else: odps = 0.0
+        return wdps + odps + ldps, wdps, odps, eff_cc, avg_sh
+
+    if omni_id == 1 and p_earth == 0:
+        b_mult, b_cd = (1.75, 30.0 * omni_cd_mult) if version == '1.12.0' else (2.00, 20.0 * omni_cd_mult)
+        r1 = eval_sh(max_shields * 0.92, 0.0)
+        r2 = eval_sh(max_shields * 0.55, max_shields * 0.88 * b_mult / b_cd)
+        best = r1 if r1[0] >= r2[0] else r2
     else:
-        if omni_id == 1:
-            cores = [
-                {'Galvanized': 6, 'Cunning': 6, 'Predator': 6, 'Berserker': 6, 'Evasive Fury': 6},
-                {'Galvanized': 6, 'Cunning': 6, 'Pulse': 6, 'Predator': 6, 'Berserker': 6},
-                {'Galvanized': 6, 'Cunning': 6, 'Overpower': 6, 'Predator': 6, 'Berserker': 6},
-                {'Galvanized': 6, 'Cunning': 6, 'Tenacious': 6, 'Overpower': 6, 'Evasive Fury': 6},
-            ]
-        elif omni_id == 4:
-            cores = [
-                {'Cunning': 6, 'Pulse': 6, 'Predator': 6, 'Fleet Footed': 6, 'Berserker': 6},
-                {'Cunning': 6, 'Pulse': 6, 'Predator': 6, 'Invigorated': 6, 'Berserker': 6},
-                {'Cunning': 6, 'Predator': 6, 'Berserker': 6, 'Fleet Footed': 6, 'Overpower': 6},
-                {'Cunning': 6, 'Pulse': 6, 'Predator': 6, 'Berserker': 6, 'Evasive Fury': 6},
-            ]
-            if wp['can_wound']:
-                cores += [
-                    {'Savagery': 6, 'Relentless': 6, 'Cunning': 6, 'Pulse': 6, 'Predator': 6},
-                    {'Savagery': 6, 'Relentless': 6, 'Cunning': 6, 'Predator': 6, 'Fleet Footed': 6},
-                    {'Savagery': 6, 'Relentless': 6, 'Cunning': 6, 'Berserker': 6, 'Fleet Footed': 6},
-                ]
-        else:
-            cores = [
-                {'Cunning': 6, 'Pulse': 6, 'Predator': 6, 'Berserker': 6, 'Evasive Fury': 6},
-                {'Cunning': 6, 'Pulse': 6, 'Predator': 6, 'Berserker': 6, 'Overpower': 6},
-                {'Cunning': 6, 'Pulse': 6, 'Predator': 6, 'Adrenaline': 6, 'Endurance': 6},
-                {'Cunning': 6, 'Pulse': 6, 'Predator': 6, 'Adrenaline': 6, 'Overpower': 6},
-                {'Cunning': 6, 'Predator': 6, 'Berserker': 6, 'Overpower': 6, 'Evasive Fury': 6},
-                {'Cunning': 6, 'Pulse': 6, 'Tenacious': 6, 'Tough': 6, 'Overpower': 6},
-            ]
-            if wp['can_wound']:
-                cores += [
-                    {'Savagery': 6, 'Relentless': 6, 'Cunning': 6, 'Pulse': 6, 'Predator': 6},
-                    {'Savagery': 6, 'Relentless': 6, 'Cunning': 6, 'Predator': 6, 'Berserker': 6},
-                    {'Savagery': 6, 'Relentless': 6, 'Cunning': 6, 'Berserker': 6, 'Overpower': 6},
-                ]
+        best = eval_sh(max_shields * 0.90, 0.0)
 
-    fillers_3 = [{"Assassin's Frenzy": 3}, {"Berserker": 3}, {"Evasive Fury": 3}, {"Overpower": 3}, {"Adrenaline": 3}]
-    if force_element == 'terra':
-        fillers_3 += [{"Bladestorm": 3}, {"Deconstruction": 3}, {"Knockout King": 3}, {"Weighted Strikes": 3}, {"Parasitic": 3}]
-    elif force_element == 'frost':
-        fillers_3 += [{"Galvanized": 3}, {"Knockout King": 3}, {"Weighted Strikes": 3}]
+    if fast_only:
+        return best[0]
 
-    part_opts = [po for po in WEAPON_PART_OPTS[wtype] if (po['tonic_bonus'] == 0 or tonics)]
-    seen = set()
-    for core in cores:
-        if safe_mode:
-            if 'Fire' in core: continue
-            if 'Predator' in core:
-                core = dict(core); del core['Predator']
-                core['Overpower' if 'Overpower' not in core else 'Tenacious'] = 6
-        if omni_id == 5 and 'Fire' in core: continue
-        for ins in insight_opts:
-            if 'Drop' in ins and 'Invigorated' not in core and 'Adrenaline' not in core: continue
-            base = dict(core)
-            for k, v in ins.items(): base[k] = max(base.get(k, 0), v)
-            tot = sum(base.values())
-            variants = []
-            if tot == 36: variants.append(base)
-            elif tot == 33:
-                for f in fillers_3:
-                    v = dict(base); fk, fv = next(iter(f.items()))
-                    if v.get(fk, 0) + fv <= 6:
-                        v[fk] = v.get(fk, 0) + fv
-                        if sum(v.values()) == 36: variants.append(v)
-            elif tot == 39:
-                for k in list(base.keys()):
-                    if k in ins or base[k] != 6: continue
-                    if k in ('Impulse', 'Cunning', 'Savagery', 'Relentless', 'Galvanized', 'Fire', 'Conservation'): continue
-                    v = dict(base); v[k] = 3; variants.append(v)
+    total_dps, wdps, odps, eff_cc, used_sh = best
+    return {
+        'total_dps': round(total_dps, 1),
+        'weapon_dps': round(wdps, 1),
+        'omni_dps': round(odps, 1),
+        'lantern_dps': round(ldps, 1),
+        'raw_pct': round((raw_dmg - 1.0) * 100, 1),
+        'as_pct': round(eff_as * 100, 1),
+        'as_overcap': round(as_overcap * 100, 1),
+        'ms_pct': round(ms * 100, 1),
+        'cc_pct': round(eff_cc * 100, 1),
+        'cd_pct': round(base_cd * 100, 1),
+        'shields': round(used_sh),
+        'bond_tag': bond_tag,
+        'glass_cannon': bool(p_fire >= 3 or bond_tag == 'shrowd'),
+    }
 
-            for v in variants:
-                if wtype == 'ostian_repeaters' and ('Adrenaline' in v or 'Endurance' in v) and 'Drop' not in v: continue
-                if not wp['can_wound'] and ('Savagery' in v or 'Relentless' in v): continue
-                for btag in bond_tags:
-                    if safe_mode and btag == 'shrowd': continue
-                    if btag == 'shrowd' and 'Cunning' not in v: continue
-                    if btag == 'rezakiri' and 'Cunning' not in v: continue
-                    if btag == 'riftstalker' and "Assassin's Frenzy" not in v: continue
-                    if btag == 'sahvyt' and 'Pulse' not in v: continue
-                    if btag == 'hellion' and 'Overpower' not in v: continue
-                    if btag == 'frostwulf' and 'Galvanized' not in v: continue
-                    if btag == 'silver_sword' and (wtype != 'sword' or version == '1.12.0' or 'Galvanized' not in v): continue
-                    if btag == 'drask' and 'Aetheric Attunement' not in v and 'Aetheric Evasion' not in v: continue
-                    if btag == 'alyra' and 'Aetheric Attunement' not in v: continue
-                    if btag == 'valomyr' and 'Aetherhunter' not in v: continue
-                    if btag == 'phaelanx' and 'Aetheric Evasion' not in v: continue
-                    if btag == 'embermane' and 'Evasive Fury' not in v: continue
-                    if btag == 'kharabak' and 'Bladestorm' not in v and 'Deconstruction' not in v: continue
-                    if btag == 'skarn' and 'Knockout King' not in v and 'Weighted Strikes' not in v: continue
-                    if btag == 'pangar' and 'Knockout King' not in v and 'Weighted Strikes' not in v: continue
-                    if btag == 'fenroar' and 'Parasitic' not in v: continue
-                    for lid in lanterns:
-                        for po in part_opts:
-                            key = (tuple(sorted(v.items())), lid, btag, po['id'])
-                            if key in seen: continue
-                            seen.add(key)
-                            cands.append((v, lid, btag, po))
-    return cands
+# --- EXHAUSTIVE COMBINATORIAL BEAM + LEGAL 1-OPT/2-OPT OPTIMIZER ---
+ALL_DPS_PERKS = [
+    'Predator', 'Berserker', 'Overpower', 'Recycle', 'Adrenaline', 'Endurance',
+    'Savagery', 'Relentless', 'Ragehunter', 'Aetherhunter', 'Tenacious', 'Tough',
+    'Rage', 'Reduce', 'Earth',
+    'Cunning', 'Pulse', 'Impulse', 'Galvanized',
+    "Assassin's Frenzy", 'Evasive Fury', 'Reuse', 'Fire', 'Molten', 'Conduit', 'Grace',
+    'Fleet Footed', 'Invigorated', 'Drop', 'Sprinter', 'Rushdown',
+    'Catalyst', 'Zeal', 'Omnisurge', 'Aetheric Attunement', 'Aetheric Evasion',
+    'Energized', 'Cascade',
+    'Conservation', 'Fortress', 'Strategist', 'Aegis',
+]
+
+SYNERGY_SEEDS_114 = [
+    {'Cunning': 6, 'Impulse': 6}, {'Fire': 6, 'Impulse': 6}, {'Savagery': 6, 'Relentless': 6},
+    {'Drop': 6, 'Invigorated': 6, 'Adrenaline': 6}, {'Galvanized': 6, 'Conservation': 6},
+    {'Impulse': 6, 'Fleet Footed': 6}, {'Cunning': 6, 'Pulse': 6}, {'Adrenaline': 6, 'Endurance': 6},
+    {'Zeal': 6, 'Fleet Footed': 6}, {'Omnisurge': 6, 'Fleet Footed': 6}, {'Reduce': 6, 'Fire': 6},
+]
+SYNERGY_SEEDS_112 = [
+    {'Cunning': 6, 'Pulse': 6}, {'Savagery': 6, 'Relentless': 6}, {'Adrenaline': 6, 'Endurance': 6},
+    {'Galvanized': 6, 'Cunning': 6}, {'Fleet Footed': 6, 'Invigorated': 6}, {'Fleet Footed': 6, 'Sprinter': 6},
+    {'Zeal': 6, 'Fleet Footed': 6}, {'Omnisurge': 6, 'Fleet Footed': 6}, {'Tough': 6, 'Tenacious': 6},
+]
+
+def get_active_pool(wtype, omni_id, lantern_id, bond_tag, version, tonics, safe_mode, allow_gc=True):
+    wp = WEAPON_PROFILES[wtype]
+    pool = []
+    has_shields = (omni_id == 1 or lantern_id == 7 or bond_tag in ('frostwulf', 'skarn', 'alyra', 'silver_sword'))
+    for pname in ALL_DPS_PERKS:
+        if version == '1.12.0' and pname not in AV_112: continue
+        if not wp['can_wound'] and pname in ('Savagery', 'Relentless'): continue
+        if not tonics and pname == 'Catalyst': continue
+        if wtype == 'ostian_repeaters' and version == '1.12.0' and pname in ('Adrenaline', 'Endurance'): continue
+        if (omni_id == 5 or safe_mode or not allow_gc) and pname == 'Fire': continue
+        if safe_mode and pname == 'Predator': continue
+        if not safe_mode and pname == 'Rage': continue
+        if wp['energized_val'] == 0 and pname == 'Energized': continue
+        if not has_shields and pname in ('Galvanized', 'Fortress', 'Strategist', 'Aegis', 'Earth', 'Conservation'):
+            if not (version == '1.14.6' and pname in ('Galvanized', 'Conservation')): continue
+        if omni_id != 4 and version == '1.12.0' and pname in ('Fleet Footed', 'Invigorated', 'Sprinter', 'Rushdown'):
+            continue
+        pool.append(pname)
+    return pool
+
+def cell_only_units(pdict):
+    return sum(v // 3 for k, v in pdict.items() if k in CELL_ONLY_PERKS)
+
+def optimize_for_bond_and_omni(wtype, omni_id, bond_tuple, version, tonics, safe_mode, allow_gc=True):
+    leg, bond, btag = bond_tuple
+    if (not allow_gc or safe_mode) and btag == 'shrowd': return None
+    req = {}
+    for bpid, bcnt in bond['perks'].items():
+        en = PERK_INFO[bpid]['en']
+        if len(bond['perks']) == 2 and en == 'Guardian': continue
+        req[en] = bcnt * 3
+    if version == '1.12.0' and any(k not in AV_112 for k in req): return None
+    if not WEAPON_PROFILES[wtype]['can_wound'] and any(k in ('Savagery', 'Relentless') for k in req): return None
+
+    all_parts = [po for po in WEAPON_PART_OPTS[wtype] if (po['tonic_bonus'] == 0 or tonics)]
+    all_lanterns = [6, 7, 8, 1, 4, 2] + ([3] if (safe_mode and omni_id != 5) else [])
+    if safe_mode and omni_id not in (1, 3):
+        all_lanterns = [7] + ([3] if omni_id != 5 else [])
+
+    # Representative beam archetypes (all 7 lanterns & all specials/mods are tested in polish!)
+    if omni_id == 1 or (safe_mode and omni_id not in (1, 3)):
+        beam_lanterns = [7]
+    elif btag in ('frostwulf', 'skarn', 'silver_sword'):
+        beam_lanterns = [7, 6]
+    else:
+        beam_lanterns = [6, 8]
+
+    beam_parts = [all_parts[0]]
+    for po in all_parts[1:]:
+        if (po['tonic_bonus'] > 0 and tonics) or (po['tms'] > 0 and (omni_id == 4 or version == '1.14.6')) or (po['wound_bonus'] > 0 and WEAPON_PROFILES[wtype]['can_wound']):
+            beam_parts.append(po)
+            if len(beam_parts) >= 2: break
+
+    best_overall = None
+    seeds = SYNERGY_SEEDS_114 if version == '1.14.6' else SYNERGY_SEEDS_112
+
+    for lid in beam_lanterns:
+        pool = get_active_pool(wtype, omni_id, lid, btag, version, tonics, safe_mode, allow_gc)
+        pool_set = set(pool) | set(req.keys())
+        full_pool = sorted(pool_set)
+        for po in beam_parts:
+            init_states = [dict(req)]
+            for sd in seeds:
+                if all(k in pool_set for k in sd):
+                    st = dict(req)
+                    for k, v in sd.items(): st[k] = max(st.get(k, 0), v)
+                    if sum(st.values()) <= 36 and cell_only_units(st) <= 7: init_states.append(st)
+                    if tonics and 'Catalyst' in pool_set:
+                        st2 = dict(st); st2['Catalyst'] = 6
+                        if sum(st2.values()) <= 36 and cell_only_units(st2) <= 7: init_states.append(st2)
+
+            by_units = defaultdict(dict)
+            for st in init_states:
+                u = sum(st.values()) // 3
+                k = tuple(sorted((p, v) for p, v in st.items() if v > 0))
+                by_units[u][k] = evaluate_build(wtype, st, omni_id, lid, version, tonics, btag, po, fast_only=True)
+
+            BEAM_W = 16
+            for u in range(1, 12):
+                if not by_units[u]: continue
+                top_u = sorted(by_units[u].items(), key=lambda x: x[1], reverse=True)[:BEAM_W]
+                rem_u = 12 - u
+                for st_tup, _ in top_u:
+                    st = dict(st_tup)
+                    has_ins = any(p in INSIGHT_PERKS for p in st)
+                    co = cell_only_units(st)
+                    for pname in full_pool:
+                        cur = st.get(pname, 0)
+                        if cur >= 6: continue
+                        if rem_u == 1 and not has_ins and pname not in INSIGHT_PERKS: continue
+                        add_co = 1 if pname in CELL_ONLY_PERKS else 0
+                        if co + add_co <= 7:
+                            nst = dict(st); nst[pname] = cur + 3
+                            nk = tuple(sorted(nst.items()))
+                            if nk not in by_units[u + 1]:
+                                by_units[u + 1][nk] = evaluate_build(wtype, nst, omni_id, lid, version, tonics, btag, po, fast_only=True)
+                        if cur == 0 and rem_u >= 2 and co + 2 * add_co <= 7:
+                            if rem_u == 2 and not has_ins and pname not in INSIGHT_PERKS: continue
+                            nst2 = dict(st); nst2[pname] = 6
+                            nk2 = tuple(sorted(nst2.items()))
+                            if nk2 not in by_units[u + 2]:
+                                by_units[u + 2][nk2] = evaluate_build(wtype, nst2, omni_id, lid, version, tonics, btag, po, fast_only=True)
+
+            final_cands = sorted(by_units[12].items(), key=lambda x: x[1], reverse=True)
+            start = None
+            for st_tup, _ in final_cands[:60]:
+                st = dict(st_tup)
+                g = solve_legal_build_for_bond(wtype, st, omni_id, lid, bond_tuple, version, po)
+                if g:
+                    dps = evaluate_build(wtype, g['final_perks'], omni_id, lid, version, tonics, btag, po, fast_only=True)
+                    start = (dps, st, g, lid, po)
+                    break
+            if not start: continue
+
+            # Exhaustive Legal 1-opt (-3/+3), 2-opt (-6/+6 & -3,-3/+6), ALL lanterns & ALL specials/mods polish
+            bdps, bst, bg, blid, bpo = start
+            improved = True
+            while improved:
+                improved = False
+                for tlid in all_lanterns:
+                    for tpo in all_parts:
+                        tdps = evaluate_build(wtype, bg['final_perks'], omni_id, tlid, version, tonics, btag, tpo, fast_only=True)
+                        if tdps > bdps + 0.05:
+                            tg = solve_legal_build_for_bond(wtype, bst, omni_id, tlid, bond_tuple, version, tpo)
+                            if tg:
+                                bdps, bg, blid, bpo = tdps, tg, tlid, tpo
+                                improved = True
+
+                p_pool = sorted(set(get_active_pool(wtype, omni_id, blid, btag, version, tonics, safe_mode, allow_gc)) | set(req.keys()))
+                cand_moves = []
+                removable = [p for p, v in bst.items() if v > req.get(p, 0)]
+                for rem_p in removable:
+                    for add_p in p_pool:
+                        if add_p == rem_p or bst.get(add_p, 0) >= 6: continue
+                        nst = dict(bst)
+                        nst[rem_p] -= 3
+                        if nst[rem_p] == 0: del nst[rem_p]
+                        nst[add_p] = nst.get(add_p, 0) + 3
+                        if cell_only_units(nst) > 7 or not any(p in INSIGHT_PERKS for p in nst): continue
+                        dps = evaluate_build(wtype, nst, omni_id, blid, version, tonics, btag, bpo, fast_only=True)
+                        if dps > bdps + 0.05: cand_moves.append((dps, nst))
+                rem6 = [p for p, v in bst.items() if v == 6 and req.get(p, 0) == 0]
+                add6 = [p for p in p_pool if bst.get(p, 0) == 0]
+                for rp in rem6:
+                    for ap in add6:
+                        nst = dict(bst); del nst[rp]; nst[ap] = 6
+                        if cell_only_units(nst) > 7 or not any(p in INSIGHT_PERKS for p in nst): continue
+                        dps = evaluate_build(wtype, nst, omni_id, blid, version, tonics, btag, bpo, fast_only=True)
+                        if dps > bdps + 0.05: cand_moves.append((dps, nst))
+                rem3 = [p for p, v in bst.items() if v == 3 and req.get(p, 0) == 0]
+                for i in range(len(rem3)):
+                    for j in range(i + 1, len(rem3)):
+                        for ap in add6:
+                            nst = dict(bst); del nst[rem3[i]]; del nst[rem3[j]]; nst[ap] = 6
+                            if cell_only_units(nst) > 7 or not any(p in INSIGHT_PERKS for p in nst): continue
+                            dps = evaluate_build(wtype, nst, omni_id, blid, version, tonics, btag, bpo, fast_only=True)
+                            if dps > bdps + 0.05: cand_moves.append((dps, nst))
+
+                cand_moves.sort(key=lambda x: x[0], reverse=True)
+                for _, nst in cand_moves[:25]:
+                    tg = solve_legal_build_for_bond(wtype, nst, omni_id, blid, bond_tuple, version, bpo)
+                    if tg:
+                        tdps = evaluate_build(wtype, tg['final_perks'], omni_id, blid, version, tonics, btag, bpo, fast_only=True)
+                        if tdps > bdps + 0.05:
+                            bdps, bst, bg = tdps, nst, tg
+                            improved = True
+                            break
+
+            if best_overall is None or bdps > best_overall[0]:
+                best_overall = (bdps, bg, blid, bpo)
+    return best_overall
 
 def format_build(wt, omni_id, lid, gear, ev):
     fp = gear['final_perks']
@@ -755,7 +820,29 @@ def format_build(wt, omni_id, lid, gear, ev):
         'gear': g_out,
     }
 
+def best_for_weapon_omni(wt, oid, ver, tonics, safe_mode=False, force_element=None, allow_gc=True):
+    if force_element:
+        btuples = get_bonds_by_tag(wt, None, ver, force_element=force_element)
+    else:
+        open_tags = ['shrowd', 'rezakiri', 'riftstalker', 'sahvyt', 'hellion', 'drask', 'frostwulf', 'silver_sword', 'alyra']
+        if oid == 1: open_tags = ['silver_sword', 'frostwulf', 'skarn', 'alyra', 'rezakiri']
+        elif ver == '1.12.0' and oid != 5: open_tags = [t for t in open_tags if t != 'shrowd']
+        btuples = []
+        for t in open_tags:
+            btuples.extend(get_bonds_by_tag(wt, t, ver))
+
+    best = None
+    for bt in btuples:
+        res = optimize_for_bond_and_omni(wt, oid, bt, ver, tonics, safe_mode, allow_gc=allow_gc)
+        if res and (best is None or res[0] > best[0]):
+            best = res
+    if not best: return None
+    _, gear, lid, po = best
+    ev = evaluate_build(wt, gear['final_perks'], oid, lid, ver, tonics, gear['bond_tag'], po, fast_only=False)
+    return format_build(wt, oid, lid, gear, ev)
+
 def optimize_all():
+    t0 = time.time()
     results = {
         'weapons': {wt: {'es': wp['es'], 'short': wp['short'], 'dmg_type': wp['dmg_type'], 'can_wound': wp['can_wound']} for wt, wp in WEAPON_PROFILES.items()},
         'lanterns': {str(k): v for k, v in LANTERN_META.items()},
@@ -770,93 +857,80 @@ def optimize_all():
     }
 
     for version in ('1.14.6', '1.12.0'):
-        print(f'\n================ OPTIMIZING {version} ================')
+        print(f'\n================ OPTIMIZING {version} ================', flush=True)
+        # Cache (wt, oid) for no_tonics to reuse directly in best_by_omni!
+        omni_no_tonics = {str(oid): {} for oid in [5, 2, 4, 1, 6, 3]}
+
         for mode_key, tonics in [('no_tonics', False), ('with_tonics', True)]:
             results['best_by_weapon'][version][mode_key] = {}
             for wt in WEAPON_PROFILES:
-                scored = []
-                for omni_id in [5, 2, 4, 1, 6, 3]:
-                    cands = generate_candidates(wt, omni_id, version, tonics, safe_mode=False)
-                    for perks_d, lid, btag, po in cands:
-                        ev = evaluate_build(wt, perks_d, omni_id, lid, version, tonics, btag, po)
-                        scored.append((ev['total_dps'], perks_d, omni_id, lid, btag, po, ev))
-                scored.sort(key=lambda x: x[0], reverse=True)
+                cands = []
+                for oid in [5, 2, 4, 1, 6, 3]:
+                    b_gc = best_for_weapon_omni(wt, oid, version, tonics, safe_mode=False, allow_gc=True)
+                    if b_gc:
+                        cands.append(b_gc)
+                        if not tonics:
+                            omni_no_tonics[str(oid)][wt] = b_gc
+                    if version == '1.14.6' and (not b_gc or b_gc['eval']['glass_cannon']):
+                        b_std = best_for_weapon_omni(wt, oid, version, tonics, safe_mode=False, allow_gc=False)
+                        if b_std: cands.append(b_std)
+
+                cands.sort(key=lambda b: b['eval']['total_dps'], reverse=True)
                 picked = []
                 seen_sig = set()
                 has_non_gc = False
-                for dps, perks_d, omni_id, lid, btag, po, ev in scored[:300]:
-                    sig = (omni_id, ev['glass_cannon'])
+                for b in cands:
+                    sig = (b['omni_id'], b['eval']['glass_cannon'])
                     if sig in seen_sig: continue
-                    gear = solve_legal_build(wt, perks_d, omni_id, lid, version, btag, po)
-                    if gear:
-                        ev_real = evaluate_build(wt, gear['final_perks'], omni_id, lid, version, tonics, gear['bond_tag'], po)
-                        picked.append(format_build(wt, omni_id, lid, gear, ev_real))
-                        seen_sig.add(sig)
-                        if not ev_real['glass_cannon']: has_non_gc = True
-                        if len(picked) >= 3 and has_non_gc: break
-                picked.sort(key=lambda x: x['eval']['total_dps'], reverse=True)
+                    picked.append(b)
+                    seen_sig.add(sig)
+                    if not b['eval']['glass_cannon']: has_non_gc = True
+                    if len(picked) >= 3 and has_non_gc: break
+                if not has_non_gc:
+                    for b in cands:
+                        if not b['eval']['glass_cannon']:
+                            picked.append(b); break
+                picked.sort(key=lambda b: b['eval']['total_dps'], reverse=True)
                 results['best_by_weapon'][version][mode_key][wt] = picked
                 top = picked[0]
                 gc = ' [FUEGO/SHROWD]' if top['eval']['glass_cannon'] else ''
-                print(f"  [{version} {mode_key:11s}] {wt:16s} -> {top['eval']['total_dps']:6.1f} DPS | {top['omni_es']:20s} | {top['gear']['bond_tag']:12s} | mod:{top['gear']['part_id']:11s}{gc}")
+                print(f"  [{version} {mode_key:11s}] {wt:16s} -> {top['eval']['total_dps']:6.1f} DPS | {top['omni_es']:19s} | {top['lantern_es']:17s} | {top['gear']['bond_tag']:11s} | {top['gear']['part_id']:19s}{gc}", flush=True)
 
-        # By Omnicell
-        for omni_id in [5, 2, 4, 1, 6, 3]:
-            omni_builds = {}
-            for wt in WEAPON_PROFILES:
-                cands = generate_candidates(wt, omni_id, version, tonics=False, safe_mode=False)
-                scored = [(evaluate_build(wt, pd, omni_id, lid, version, False, bt, po)['total_dps'], pd, lid, bt, po) for pd, lid, bt, po in cands]
-                scored.sort(key=lambda x: x[0], reverse=True)
-                for dps, pd, lid, bt, po in scored[:100]:
-                    gear = solve_legal_build(wt, pd, omni_id, lid, version, bt, po)
-                    if gear:
-                        ev_real = evaluate_build(wt, gear['final_perks'], omni_id, lid, version, False, gear['bond_tag'], po)
-                        omni_builds[wt] = format_build(wt, omni_id, lid, gear, ev_real)
-                        break
+        # Populate best_by_omni directly from already-optimized no_tonics builds!
+        for oid in [5, 2, 4, 1, 6, 3]:
+            omni_builds = omni_no_tonics[str(oid)]
             avg_dps = round(sum(b['eval']['total_dps'] for b in omni_builds.values()) / len(omni_builds), 1)
-            results['best_by_omni'][version][str(omni_id)] = {
-                'omni_id': omni_id, 'omni_es': OMNICELL_META[omni_id]['es'], 'avg_dps': avg_dps, 'weapons': omni_builds,
+            results['best_by_omni'][version][str(oid)] = {
+                'omni_id': oid, 'omni_es': OMNICELL_META[oid]['es'], 'avg_dps': avg_dps, 'weapons': omni_builds,
             }
 
-        # Safe builds
+        # Safe builds (No Predator, No Fire, No Shrowd, requires defensive anchor: Bastion/Iceborne or Skarn/Koshai)
+        print(f"  [{version}] Optimizing safe builds...", flush=True)
         for wt in WEAPON_PROFILES:
-            scored = []
-            for omni_id in [1, 4, 3]:
-                cands = generate_candidates(wt, omni_id, version, tonics=False, safe_mode=True)
-                for pd, lid, bt, po in cands:
-                    ev = evaluate_build(wt, pd, omni_id, lid, version, False, bt, po)
-                    scored.append((ev['total_dps'], pd, omni_id, lid, bt, po))
-            scored.sort(key=lambda x: x[0], reverse=True)
-            for dps, pd, omni_id, lid, bt, po in scored[:80]:
-                gear = solve_legal_build(wt, pd, omni_id, lid, version, bt, po)
-                if gear:
-                    ev_real = evaluate_build(wt, gear['final_perks'], omni_id, lid, version, False, gear['bond_tag'], po)
-                    results['safe_builds'][version][wt] = format_build(wt, omni_id, lid, gear, ev_real)
-                    break
+            best_safe = None
+            for oid in [1, 4, 3, 6]:
+                b = best_for_weapon_omni(wt, oid, version, tonics=False, safe_mode=True, allow_gc=False)
+                if b and (best_safe is None or b['eval']['total_dps'] > best_safe['eval']['total_dps']):
+                    best_safe = b
+            results['safe_builds'][version][wt] = best_safe
 
-        # By Behemoth Element (Elemental Advantage: +80 Power ≈ ×1.12 real damage!)
+        # By Behemoth Element (+80 Power ≈ ×1.12 real damage!)
+        print(f"  [{version}] Optimizing by Behemoth element (6 elements × 7 weapons)...", flush=True)
         for beh_el, einfo in ELEMENT_COUNTERS.items():
             use_el = einfo['use_el']
             results['by_element'][version][beh_el] = {}
             for wt in WEAPON_PROFILES:
-                scored = []
-                for omni_id in [2, 5, 4, 1]:
-                    cands = generate_candidates(wt, omni_id, version, tonics=False, safe_mode=False, force_element=use_el)
-                    for pd, lid, bt, po in cands:
-                        ev = evaluate_build(wt, pd, omni_id, lid, version, False, bt, po)
-                        scored.append((ev['total_dps'], pd, omni_id, lid, bt, po))
-                scored.sort(key=lambda x: x[0], reverse=True)
-                for dps, pd, omni_id, lid, bt, po in scored[:80]:
-                    gear = solve_legal_build(wt, pd, omni_id, lid, version, bt, po, force_element=use_el)
-                    if gear:
-                        ev_real = evaluate_build(wt, gear['final_perks'], omni_id, lid, version, False, gear['bond_tag'], po)
-                        ev_real['elem_dps'] = round(ev_real['total_dps'] * 1.12, 1)
-                        results['by_element'][version][beh_el][wt] = format_build(wt, omni_id, lid, gear, ev_real)
-                        break
+                best_el = None
+                for oid in [2, 5, 4, 1]:
+                    b = best_for_weapon_omni(wt, oid, version, tonics=False, safe_mode=False, force_element=use_el, allow_gc=True)
+                    if b and (best_el is None or b['eval']['total_dps'] > best_el['eval']['total_dps']):
+                        best_el = b
+                best_el['eval']['elem_dps'] = round(best_el['eval']['total_dps'] * 1.12, 1)
+                results['by_element'][version][beh_el][wt] = best_el
 
     with open(OUT_JSON, 'w', encoding='utf-8') as f:
         json.dump(results, f, ensure_ascii=False, indent=2)
-    print(f'\nSaved {OUT_JSON}!')
+    print(f'\nSaved {OUT_JSON} in {time.time()-t0:.1f}s! (Gear cache entries: {len(SOLVE_CACHE)})', flush=True)
 
 if __name__ == '__main__':
     optimize_all()

@@ -1,6 +1,6 @@
 # MEMORIA · Dauntless Reforged (Auditoría, Mecánicas Verificadas y Decisiones)
 
-Última actualización: 2026-12-19
+Última actualización: 2026-12-23
 
 ## 1. Origen del proyecto
 
@@ -66,12 +66,28 @@ Todos comparten **30 s de enfriamiento base** (acelerado al infligir daño con e
   - **Glacial y Artificiero:** iguales a 1.14.6.
   - **Disciplina:** Juan aún no la tiene desbloqueada en 1.12.0 (aparece marcada con aviso y alternativas inmediatas con Revenant/Tempestad).
 
-## 4. Verificación y publicación
+## 4. Auditoría exhaustiva combinatoria (2026-12-23)
 
-- **265 builds generadas y verificadas** con `scripts/verify_builds.py` (`Errors: 0`), cubriendo:
-  - Las 7 armas (sin/con tónicos) en 1.14.6 y 1.12.0, con **mods dinámicos** (`Cargador afortunado` en Repetidoras, `Cantimplora de leñador` en Hacha con tónicos, `Filo afilado` en Espada 1.12.0 con Tempestad, `Manantial salvaje` en Pica).
+Se reemplazó la generación por plantillas manuales en `scripts/optimizer.py` por un **buscador combinatorio exhaustivo** (Beam Search sembrado con pares sinérgicos + búsqueda local legal 1-opt `-3/+3` y 2-opt `-6/+6` y `-3,-3/+6`, probando los 7 faroles, todos los especiales/mods viables y todos los vínculos en `weapons.json`). Hallazgos clave corregidos en esta pasada:
+
+- **Física real de faroles (Wiki Reforged post-1.7.0):** el enfriamiento base es de **30 s** (~25 s en combate activo, con tasa de carga aditiva para `Afinación aethérica` +20 %/+50 %, `Evasión aethérica`, `Omnioleada +6` y `Tónico de Éter`), y el daño directo del farol es daño plano de objeto (**no hace crítico ni escala con Depredador/Frenético**, solo con `Fervor`). Al corregir esto, **Fervor de Shrike** (+15 % AS/+15 % MS) y **Farol de andanada** (2750 + interrupción) pasaron a liderar en DPS puro, y **Rebeldía de Skarn** queda en Bastión/builds seguras.
+- **Bastión sin doble conteo de escudos:** evalúa de forma honesta `max(retener escudos para Galvanizada, golpear en CD reduciendo escudos medios a ~55 %)`.
+- **Efectos únicos de armas por clase verificados en `weapons.json`:**
+  - **Drask / Drask Truenoprofundo (`Aetheric Attunement +3` vs `Aetheric Evasion +3`):** el bono de `+30 % daño a Cabezas` aplica a **Hacha, Martillo, Golpeadores y Repetidoras** (no solo Hacha/Martillo); Espada, Cuchillas y Pica llevan Colas.
+  - **Hellion:** conteo exacto de golpes por arma (5.º en Hacha/Martillo, 8.º en Espada/Golpeadores, 10.º en Repetidoras, 15.º en Cuchillas/Pica).
+- **Splits `+3/+6`, células omitidas y mods nuevos:** el buscador incorporó `Omnioleada`, `Fervor (Zeal)`, `Velocista (Sprinter)`, `Evasión aethérica`, `Energizada`, `Cascada`, `Hojas dentadas` (Cuchillas de herida), `Cargador extendido` (Martillo) y repartos `6/6/6/6/3/3/3/3` (`Reciclaje +3`, `Frenético +3`, `Reutilización +3`, `Pies ligeros +3`, `Fuego +3`, `Depredador +3`).
+- **Ganancias medidas (manzanas con manzanas bajo el mismo modelo corregido):**
+  - **1.12.0 Sin tónicos:** +1,3 % a +4,8 % en las 7 armas (Tempestad +5 %/4 s lidera las 7 armas).
+  - **1.12.0 Con tónicos:** +4,4 % a +9,3 % en las 7 armas (hasta +394 DPS en Pica y +280 DPS en Martillo con Cargador extendido).
+  - **1.14.6 Sin tónicos:** +10,8 % a +21,9 % en las 7 armas (+402 a +698 DPS; +271 a +782 DPS en builds estándar sin Fuego).
+  - **1.14.6 Con tónicos:** +12,7 % a +25,0 % en las 7 armas (+524 a +905 DPS; hasta +1.235 DPS en Espada estándar).
+
+## 5. Verificación y publicación
+
+- **266 builds generadas y verificadas** con `scripts/verify_builds.py` (`Errors: 0`), cubriendo:
+  - Las 7 armas (sin/con tónicos) en 1.14.6 y 1.12.0, evaluando todos los especiales/mods viables de `parts.json` (`Manantial salvaje`, `Hojas dentadas`/`Hojas de huracán`, `Cargador extendido`/`Cargador antiguo`, `Cantimplora de leñador`, `Filo afilado`, `Cargador afortunado`/`Cargador táctico`).
   - Las 6 omnicélulas, incluyendo soporte de **2 ventajas innatas** para **La Espada de plata** (`Guardián +3` + `Galvanizada +3` = 39 pts, `+50 % escudos` en Bastión 1.14.6).
-  - Células de nicho del Guantelete (`Afán + Vigor`, `Conservación`) y las **23 familias de vínculos de armas** clasificadas en Tier S–D.
+  - Todas las **23 familias de vínculos de armas** (incluidas subespecies como Drask Truenoprofundo) clasificadas en Tier S–D.
   - Pestaña **Por Elemento del Behemoth** (ventaja elemental `+80 Poder ≈ +12 % daño real` para los 6 elementos) y toggles en vivo de **Reforja 10** y **Equipo 4J**.
 - **Repositorio GitHub:** `https://github.com/JuanBoya7/dauntless-tier-list`
 - **Web (GitHub Pages):** `https://juanboya7.github.io/dauntless-tier-list/`

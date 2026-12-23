@@ -723,9 +723,9 @@ function renderAudit() {{
             <td>Bloqueo estricto: Crueldad e Implacable dan 0% y se excluyen en las otras 5 armas. En Pica y Cuchillas sí se modelan Herida y Ataque de Éter (+15%→+30% daño/AS/MS).</td>
           </tr>
           <tr>
-            <td><b>Bravura de Embermane como farol #1 universal</b></td>
-            <td>Tras el rework de faroles (parche 1.7.0), Embermane <b>ya NO da velocidad de ataque</b>: lanza una bola de fuego que tarda <b>4 s</b> en explotar (3250 daño). Falla fácil si el Behemoth se mueve.</td>
-            <td>Cada build usa el farol óptimo real: <b>Rebeldía de Skarn</b> (2500 daño + 300–600 escudos para Revenant/Bastión/Disciplina), <b>Ojo de Drask</b> (rayo multi-impacto instantáneo) o <b>Fervor de Shrike</b> (+15% AS/+15% MS).</td>
+            <td><b>Bravura de Embermane como farol #1 universal y daño de farol inflado</b></td>
+            <td>Tras el rework de faroles (parche 1.7.0), Embermane <b>ya NO da velocidad de ataque</b> (bola de fuego a los 4 s). Además, los faroles comparten <b>30 s de enfriamiento base</b> (~25 s en combate) y su daño directo es daño plano de objeto: <b>no hace crítico ni escala con Depredador/Frenético</b>.</td>
+            <td>Física real de faroles (barra de carga 30 s y daño plano que solo escala con Fervor). En DPS puro dominan <b>Fervor de Shrike</b> (+15 % AS/+15 % MS que sí multiplica arma, Impulso y Tempestad) y <b>Farol de andanada</b> (2750 + interrupción); en Bastión/seguras domina <b>Rebeldía de Skarn</b>.</td>
           </tr>
           <tr>
             <td><b>Tónicos estimados como ×1,25 / ×1,45 multiplicativos</b></td>
@@ -756,6 +756,11 @@ function renderAudit() {{
             <td><b>Efectos únicos de armas (vínculos) y sinergia Fuego + Shrowd</b></td>
             <td><b>Shrowd</b> da <b>+50 % daño por debajo del 20 % de vida</b> (con <b>Fuego +6</b> bajas a 1 HP sin morir ni romper Depredador, logrando ~88 % de uptime + +20 % AS + +30 % MS para Impulso). Además, <b>Rezakiri</b> (12 % golpe doble = ×1,12 multiplicativo) y <b>Riftstalker</b> (orbes +22–31 %) superan a Sahvyt en la mayoría de armas. Nota: Fuego NO combina con Revenant (a 1 HP no puedes drenar 500 HP para invocar zarcillos).</td>
             <td>Todos los vínculos clave (Shrowd, Rezakiri, Riftstalker, Hellion, Sahvyt, Frostwülf, Skarn) se evalúan con su efecto real de <code>weapons.json</code>. En 1.14.6 se muestran tanto el techo con <b>Fuego + Shrowd</b> como las alternativas estándar sin Fuego; en 1.12.0 (sin Fuego) lideran <b>Rezakiri</b> y <b>Riftstalker</b>.</td>
+          </tr>
+          <tr>
+            <td><b>Búsqueda por plantillas manuales (repartos +3/+6, especiales, mods y vínculos)</b></td>
+            <td>Probar solo plantillas de 5 células a +6 deja fuera repartos híbridos muy superiores (ej. <code>6/6/6/6/3/3/3/3</code> con <b>Reciclaje +3</b>, <b>Frenético +3</b>, <b>Reutilización +3</b>, <b>Omnioleada +6</b>), mods como <b>Hojas dentadas</b> (Cuchillas) o <b>Cargador extendido</b> (Martillo), y vínculos de subespecie como <b>Drask Truenoprofundo</b> (+30 % a Cabezas en Golpeadores y Repetidoras con Evasión aethérica +3).</td>
+            <td>Reemplazado por un <b>buscador combinatorio exhaustivo</b> (Beam Search + optimización local legal 1-opt/2-opt) sobre las 42 células con impacto en DPS (34 en 1.12.0), los 7 faroles, todos los especiales/mods viables y todas las familias de vínculos de <code>weapons.json</code>.</td>
           </tr>
         </tbody>
       </table>
